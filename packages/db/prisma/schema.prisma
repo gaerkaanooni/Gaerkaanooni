@@ -84,6 +84,8 @@ enum BackerKind {
 enum ContributionStatus {
   PENDING
   CAPTURED
+  // Claimed for refund; the gateway call is in flight or failed and is retryable.
+  REFUND_PENDING
   REFUNDED
 }
 
@@ -170,6 +172,14 @@ model Case {
   deadlineAt    DateTime?
   publishedAt   DateTime?
   activeSinceAt DateTime?
+  // Set once a funded campaign's deadline has passed and its surplus was swept.
+  finalizedAt   DateTime?
+  // Court trail, filled as the matter advances past FUNDED.
+  courtName      String?
+  filingRef      String?
+  filedAt        DateTime?
+  resolvedAt     DateTime?
+  outcomeSummary String?
   createdAt     DateTime   @default(now())
   updatedAt     DateTime   @updatedAt
 
@@ -238,11 +248,17 @@ model Contribution {
   platformFeePaise Int                @default(0)
   netToCasePaise   Int
   status           ContributionStatus @default(PENDING)
-  razorpayOrderId  String?
-  createdAt        DateTime           @default(now())
+  razorpayOrderId   String?            @unique
+  // The gateway payment that settled this pledge. Refunds are issued against it.
+  razorpayPaymentId String?            @unique
+  razorpayRefundId  String?
+  capturedAt        DateTime?
+  refundedAt        DateTime?
+  createdAt         DateTime           @default(now())
 
   @@index([caseId])
   @@index([status])
+  @@index([backerId])
 }
 
 model CaseUpdate {
@@ -340,6 +356,9 @@ model Disbursement {
   caseId           String
   category         DisbursementCategory
   amountPaise      Int
+  payee            String?
+  note             String?
+  recordedBy       String?
   approvedBy       String?
   approvedAt       DateTime?
   signoffRequired  Boolean              @default(false)
@@ -415,4 +434,12 @@ enum ReferralStatus {
   CONTACTED
   ASSISTED
   CLOSED
+}
+
+// Gateway webhook deliveries already handled, keyed by the gateway's event id
+// (x-razorpay-event-id). Duplicate deliveries are acknowledged and skipped.
+model WebhookEvent {
+  id         String   @id
+  type       String
+  receivedAt DateTime @default(now())
 }
