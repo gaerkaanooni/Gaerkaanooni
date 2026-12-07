@@ -64,6 +64,11 @@ export default function Nav({
         <Link href="/about">About</Link>
         {signedIn ? (
           <>
+            {kind === 'public' && (
+              <Link href="/my">
+                My docket
+              </Link>
+            )}
             {isStaff && <Link href="/dashboard">Dashboard</Link>}
             <button className="signout" onClick={handleSignOut}>
               Sign out

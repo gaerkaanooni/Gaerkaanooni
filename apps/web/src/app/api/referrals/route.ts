@@ -51,7 +51,7 @@ export async function POST(request: Request) {
     contactConsented,
   })
 
-  return NextResponse.json({ ok: true, id: row.id }, { status: 201 })
+  return NextResponse.json({ ok: true, id: row.id, trackingCode: row.trackingCode }, { status: 201 })
 }
 
 /** Staff-only: list all referrals for triage in the dashboard. */

@@ -53,6 +53,17 @@ export { getResponseFundBalance, seedResponseFund } from './services/finance'
 export { postCaseUpdate, type PostCaseUpdateInput } from './services/updates'
 export { getPublicCampaign, listPublicCampaigns, type PublicCampaign, type PublicCaseUpdate } from './services/queries'
 export {
+  getBackerDocket,
+  type BackerDocket,
+  type BackerPledge,
+  type FollowedCase,
+} from './services/backer-docket'
+export {
+  generateReferralTrackingCode,
+  normalizeReferralTrackingCode,
+  getByTrackingCode,
+} from './repositories/referrals'
+export {
   getCaseList,
   getFinancialSummary,
   getVolunteerDirectory,

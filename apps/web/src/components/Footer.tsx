@@ -23,7 +23,8 @@ export default function Footer() {
         <nav className="footer-nav" aria-label="Explore">
           <span className="footer-heading">Explore</span>
           <Link href="/">The docket</Link>
-          <Link href="/submit">Submit a case</Link>
+          <Link href="/refer">Refer someone</Link>
+          <Link href="/refer/track">Track a referral</Link>
           <Link href="/response">Urgent intake</Link>
           <Link href="/about">About</Link>
         </nav>

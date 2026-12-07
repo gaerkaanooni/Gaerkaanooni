@@ -45,6 +45,9 @@ export default function IntakeForm({
   const [status, setStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle')
   const [errors, setErrors] = useState<string[]>([])
   const [serverError, setServerError] = useState('')
+  // The public docket number returned for a referral — the referrer's only key
+  // to follow progress without an account.
+  const [trackingCode, setTrackingCode] = useState<string | null>(null)
 
   function set<K extends keyof typeof form>(key: K, value: (typeof form)[K]) {
     setForm((f) => ({ ...f, [key]: value }))
@@ -86,6 +89,7 @@ export default function IntakeForm({
         })
         const body = await res.json()
         if (!res.ok) throw new Error(body.error ?? 'Submission failed')
+        if (typeof body.trackingCode === 'string') setTrackingCode(body.trackingCode)
         void track({ name: 'referral_submitted', props: { category: form.category } })
         setStatus('success')
         return
@@ -130,9 +134,32 @@ export default function IntakeForm({
             ? 'Our volunteer lawyers will review it and reach out only in a way that is right for the situation.'
             : 'Our volunteer lawyers will review it. You do not need to do anything more right now.'}
         </p>
-        <a href="/" className="button">
-          Back to the docket →
-        </a>
+        {forWhom === 'other' && trackingCode && (
+          <>
+            <div className="receipt" style={{ margin: '18px auto' }}>
+              <div className="receipt-row">
+                <span>Docket number</span>
+                <strong>{trackingCode}</strong>
+              </div>
+              <div className="receipt-row">
+                <span>Filed</span>
+                <span>{new Date().toLocaleDateString('en-IN', { dateStyle: 'medium' })}</span>
+              </div>
+            </div>
+            <p style={{ maxWidth: 480, margin: '0 auto 16px' }}>
+              This number is yours alone — it tracks the matter, never the person. Save it, share it with no one who
+              should not know, and check progress any time without an account.
+            </p>
+            <a href={`/refer/track?code=${encodeURIComponent(trackingCode)}`} className="button">
+              Track this referral →
+            </a>
+          </>
+        )}
+        <div style={{ marginTop: trackingCode ? 14 : 0 }}>
+          <a href="/" className={trackingCode ? 'button ghost' : 'button'}>
+            Back to the docket →
+          </a>
+        </div>
       </div>
     )
   }

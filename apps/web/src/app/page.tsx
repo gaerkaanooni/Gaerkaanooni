@@ -79,6 +79,36 @@ export default async function Home() {
 
       <HowItWorks />
 
+      <div className="section-head reveal d1">
+        <span className="no">§ IV</span>
+        <h2>Help someone else be heard</h2>
+        <span className="line" />
+      </div>
+      <div className="principles">
+        <div className="principle reveal d1">
+          <span className="step-no">REFER</span>
+          <h3>Know someone facing an injustice?</h3>
+          <p>
+            Put their matter before our lawyers — even anonymously. The person is never labelled by their
+            circumstances, and their contact is stored only if they choose to be reached.
+          </p>
+          <a href="/refer" className="button ghost" style={{ marginTop: 12 }}>
+            Refer their matter →
+          </a>
+        </div>
+        <div className="principle reveal d2">
+          <span className="step-no">TRACK</span>
+          <h3>Already referred someone?</h3>
+          <p>
+            Your docket number shows how far the matter has travelled — received, reached out, assisted. No account,
+            no names; the number tracks the matter, never the person.
+          </p>
+          <a href="/refer/track" className="button ghost" style={{ marginTop: 12 }}>
+            Track a referral →
+          </a>
+        </div>
+      </div>
+
       <FAQ />
 
       <div className="about-teaser reveal">

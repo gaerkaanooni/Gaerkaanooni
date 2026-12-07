@@ -49,7 +49,24 @@ export default function ResponseIntakeForm() {
   }
 
   if (status === 'success') {
-    return <p>Your urgent response request was received.</p>
+    return (
+      <div className="about-teaser reveal" aria-live="polite">
+        <p className="kicker">Received</p>
+        <h2>Your request is on the response desk</h2>
+        <p>
+          A volunteer lawyer will now verify the facts from the ground before any money or counsel moves. If the
+          matter qualifies, it is dispatched from the response fund the same way it arrived — urgently, lawfully,
+          and with a registry number and an audited trail once action begins.
+        </p>
+        <p className="muted" style={{ fontSize: '0.92rem' }}>
+          You do not need to follow up. If we can act, you will hear from us through the channel you gave; if we
+          cannot, that silence is never neglect — screening is deliberate so the law holds when it matters.
+        </p>
+        <a href="/" className="button">
+          Back to the docket →
+        </a>
+      </div>
+    )
   }
 
   return (

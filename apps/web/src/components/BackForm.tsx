@@ -228,9 +228,12 @@ export default function BackForm({ campaignId }: { campaignId: string }) {
           The 5% platform fee covers payment processing — it is never charged on top. If the goal is missed, you get a
           full refund.
         </p>
-        <button type="button" className="ghost" onClick={reset}>
-          Back another case
-        </button>
+        <div className="cta-row">
+          <Link href="/my">View your docket →</Link>
+          <button type="button" className="ghost" onClick={reset}>
+            Back another case
+          </button>
+        </div>
       </div>
     )
   }

@@ -11,6 +11,7 @@ const row = (over: Partial<ReferralRow> = {}): ReferralRow => ({
   region: 'Mumbai',
   contact: 'anita@example.com',
   referrer: 'Ravi',
+  trackingCode: 'GAER-ABCD-2345',
   status: 'NEW',
   createdAt: '2026-08-01T00:00:00.000Z',
   ...over,
@@ -33,7 +34,11 @@ describe('ReferralsList', () => {
       vi.fn().mockResolvedValue(
         new Response(
           JSON.stringify({
-            referrals: [row(), row({ id: 'r2', referredFor: 'A friend', contact: null, referrer: null })],
+            // Second row predates docket numbers — legacy referrals track as null.
+            referrals: [
+              row(),
+              row({ id: 'r2', referredFor: 'A friend', contact: null, referrer: null, trackingCode: null }),
+            ],
           }),
           { status: 200 },
         ),
@@ -41,6 +46,7 @@ describe('ReferralsList', () => {
     )
     render(<ReferralsList />)
     expect(await screen.findByText(/Anita/)).toBeInTheDocument()
+    expect(screen.getByText(/GAER-ABCD-2345/i)).toBeInTheDocument()
     expect(screen.getByText(/Referred by Ravi/i)).toBeInTheDocument()
     expect(screen.getByText(/Anonymous referral/i)).toBeInTheDocument()
   })

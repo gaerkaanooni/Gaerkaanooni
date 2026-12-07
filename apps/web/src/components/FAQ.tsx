@@ -40,7 +40,7 @@ export default function FAQ() {
   return (
     <>
       <div className="section-head reveal">
-        <span className="no">§ IV</span>
+        <span className="no">§ V</span>
         <h2>Questions, answered</h2>
         <span className="line" />
       </div>

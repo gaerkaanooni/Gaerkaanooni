@@ -11,6 +11,9 @@ export interface ReferralRow {
   region: string | null
   contact: string | null
   referrer: string | null
+  contactConsented?: boolean
+  referrerContact?: string | null
+  trackingCode: string | null
   status: string
   createdAt: string
 }
@@ -75,6 +78,11 @@ export default function ReferralsList() {
             <small>{r.matter.slice(0, 160)}{r.matter.length > 160 ? '…' : ''}</small>
             <small>
               {r.referrer ? `Referred by ${r.referrer}` : 'Anonymous referral'} · {new Date(r.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}
+              {r.trackingCode && (
+                <>
+                  {' · '}docket <strong>{r.trackingCode}</strong>
+                </>
+              )}
             </small>
           </div>
           <button

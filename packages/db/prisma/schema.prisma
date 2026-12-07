@@ -398,6 +398,10 @@ model Referral {
   referrerContact  String?
   // True means the person consented to be contacted about their own matter.
   contactConsented Boolean  @default(false)
+  // Public tracking handle for the person who referred — lets them follow
+  // progress with no account. A number, never a name: the referred person's
+  // identity is never exposed by sharing it.
+  trackingCode     String?  @unique
   status           ReferralStatus @default(NEW)
   createdAt        DateTime @default(now())
   updatedAt        DateTime @updatedAt
