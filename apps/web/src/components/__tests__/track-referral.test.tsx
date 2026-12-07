@@ -12,9 +12,9 @@ describe('TrackReferral', () => {
     const fetchMock = vi.fn()
     vi.stubGlobal('fetch', fetchMock)
     render(<TrackReferral />)
-    await userEvent.type(screen.getByLabelText(/docket number/i), 'GAER')
+    await userEvent.type(screen.getByLabelText(/reference number/i), 'GAER')
     await userEvent.click(screen.getByRole('button', { name: /track my referral/i }))
-    expect(await screen.findByText(/full docket number/i)).toBeInTheDocument()
+    expect(await screen.findByText(/full reference number/i)).toBeInTheDocument()
     expect(fetchMock).not.toHaveBeenCalled()
   })
 
@@ -46,7 +46,7 @@ describe('TrackReferral', () => {
       vi.fn().mockResolvedValue(new Response(JSON.stringify({ found: false }), { status: 200 })),
     )
     render(<TrackReferral />)
-    await userEvent.type(screen.getByLabelText(/docket number/i), 'GAER-WXYZ-6789')
+    await userEvent.type(screen.getByLabelText(/reference number/i), 'GAER-WXYZ-6789')
     await userEvent.click(screen.getByRole('button', { name: /track my referral/i }))
     expect(await screen.findByText(/No match/i)).toBeInTheDocument()
     expect(screen.queryByText(/Received/)).not.toBeInTheDocument()

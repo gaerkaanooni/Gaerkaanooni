@@ -1,22 +1,22 @@
 export const metadata = {
-  title: 'About — Gaerkaanooni',
+  title: 'About',
 }
 
 const PRINCIPLES = [
   {
     no: '01',
     title: 'Eligibility before money',
-    body: 'Nothing is funded without a lawyer on record confirming it is a genuine legal matter worth a hearing — whether it affects one person or many. Screening is real and documented; every decision is logged.',
+    body: 'Nothing is funded without a lawyer on record confirming it is a genuine legal matter worth a hearing, whether it affects one person or many. Screening is real and documented; every decision is logged.',
   },
   {
     no: '02',
     title: 'Money held visibly',
-    body: 'Every case carries a public ledger. Supporters can trace every paisa from the payment gateway to the court fee counter.',
+    body: 'Every matter carries a public ledger. Supporters can trace every rupee from the payment to the court fee counter.',
   },
   {
     no: '03',
     title: 'Refunds, automatically',
-    body: 'Missed a goal? Every backer is refunded in full, automatically. We do not keep a single rupee of an unfunded campaign.',
+    body: 'Missed a goal? Every backer is refunded in full, to the original payment method, usually within 5 to 7 working days. We keep nothing from an unfunded matter.',
   },
   {
     no: '04',
@@ -43,7 +43,7 @@ export default function AboutPage() {
         <h1>About Gaerkaanooni</h1>
         <p className="lede">
           A fair hearing should not depend on what you can afford. We exist to make sure the legal matters people are
-          up against — their own, or those brought forward for a friend, a neighbour, a community — are never stopped
+          up against (their own, or those brought forward for a friend, a neighbour, a community) are never stopped
           by the cost of a good lawyer.
         </p>
         <div className="rule" />
@@ -58,11 +58,11 @@ export default function AboutPage() {
           </div>
           <div className="stat">
             <span className="n">5%</span>
-            <span className="l">flat platform fee, never more</span>
+            <span className="l">platform fee, taken from the pledge</span>
           </div>
           <div className="stat">
             <span className="n">100%</span>
-            <span className="l">refunded if a goal is unmet</span>
+            <span className="l">refunded if a goal is missed</span>
           </div>
         </div>
       </section>
@@ -75,13 +75,13 @@ export default function AboutPage() {
 
       <div className="prose reveal">
         <p>
-          Some matters affect many people at once — the pollution of a river, a demolition without notice, a right
+          Some matters affect many people at once: the pollution of a river, a demolition without notice, a right
           choked for a whole community. Under Article 32 of the Constitution, any person can move the Supreme Court
           directly, and under Article 226, the High Courts can issue writs. This is often called public-interest
           litigation, and it is one of the most powerful instruments an Indian citizen holds.
         </p>
         <p>
-          But it is not the only kind of matter that needs help. A fair hearing matters just as much for one person —
+          But it is not the only kind of matter that needs help. A fair hearing matters just as much for one person:
           a tenancy threatened, a dismissal without wages, a child denied a place in school, a loved one held without
           cause, a disability that a workplace refuses to accommodate. The law should not be a door that only opens for
           those who can afford to reach it.
@@ -89,7 +89,7 @@ export default function AboutPage() {
         <p>
           Whether the matter affects one person or a village, the blocker is often the same: the cost of good lawyering.
           Drafting a sound petition, engaging counsel, marshalling evidence, paying court fees, and sustaining a matter
-          through hearings — none of it is cheap, and someone who cannot afford it rarely has a commercial sponsor.
+          through hearings: none of it is cheap, and someone who cannot afford it rarely has a commercial sponsor.
         </p>
         <p>
           That is the gap we were built for.
@@ -108,7 +108,7 @@ export default function AboutPage() {
           <h3>Submission</h3>
           <p>
             A matter comes to us from a citizen, a community, or a volunteer group. We record the facts as submitted,
-            without filtering — the record stays intact even if the case is later rejected.
+            without filtering. The record stays intact even if the case is later rejected.
           </p>
         </li>
         <li className="reveal d2">
@@ -123,23 +123,22 @@ export default function AboutPage() {
           <span className="step-no">03</span>
           <h3>Public funding</h3>
           <p>
-            Approved cases launch on the docket with a goal, a deadline, and a ledger. The public decides which cases
-            reach the courtroom, one pledge at a time.
+            Approved matters are listed on the docket with a goal, a deadline, and a ledger. Pledges are charged when made and refunded in full if the goal is missed.
           </p>
         </li>
         <li className="reveal d4">
           <span className="step-no">04</span>
           <h3>Filing and advocacy</h3>
           <p>
-            A funded case is assigned to counsel and filed. We track every disbursement — court fees, counsel fees,
-            expert evidence — and publish updates after each hearing.
+            A funded case is assigned to counsel and filed. We track every disbursement (court fees, counsel fees,
+            expert evidence) and publish updates after each hearing.
           </p>
         </li>
         <li className="reveal d5">
           <span className="step-no">05</span>
           <h3>Resolution and close</h3>
           <p>
-            When a matter resolves — by order, settlement, or withdrawal — we publish the outcome and close the file.
+            When a matter resolves, by order, settlement, or withdrawal, we publish the outcome and close the file.
             Accountability runs to the last line of the ledger.
           </p>
         </li>
@@ -153,7 +152,7 @@ export default function AboutPage() {
       <div className="prose reveal">
         <p>
           Some harms will not wait for a campaign. An eviction notice, a demolition order, a riverbed being mined before
-          your eyes — these need a lawyer this week, not in forty days. The response fund is a standing pool that lets
+          your eyes. These need a lawyer this week, not in forty days. The response fund is a standing pool that lets
           our lawyers act the same day. It is funded by direct contributions, by a quarter of any campaign surplus, and
           by nothing else. Every draw from the fund is recorded on a public ledger, and each urgent matter gets its own
           published case page.
@@ -181,11 +180,11 @@ export default function AboutPage() {
         <p>
           <em>Gaerkaanooni</em> means unlawful. It is what the state does when it demolishes homes without notice,
           detains people without cause, or answers protest with violence. We took the word for it and made it our
-          name — because our answer is the law itself: every case screened by lawyers, every rupee audited, every
-          matter followed to judgment. They act gaerkaanooni. We sue.
+          name. Our answer is the law itself: every case screened by lawyers, every rupee published, every
+          matter followed to judgment. They act gaerkaanooni. We go to court.
         </p>
         <a href="/" className="button">
-          Explore the docket →
+          See open matters
         </a>
       </div>
     </main>

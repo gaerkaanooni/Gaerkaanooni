@@ -16,21 +16,23 @@ export default function Footer() {
               Gaer<em>kaanooni</em>
             </span>
           </span>
-          <p>A fair hearing shouldn&rsquo;t depend on what you can afford.</p>
+          <p>The citizen&rsquo;s court fund. A fair hearing should not depend on what you can afford.</p>
           <p className="footer-note">© {new Date().getFullYear()} Gaerkaanooni · Not legal advice.</p>
         </div>
 
         <nav className="footer-nav" aria-label="Explore">
           <span className="footer-heading">Explore</span>
           <Link href="/">The docket</Link>
+          <Link href="/submit">Bring a matter</Link>
           <Link href="/refer">Refer someone</Link>
           <Link href="/refer/track">Track a referral</Link>
-          <Link href="/response">Urgent intake</Link>
+          <Link href="/response">Urgent help</Link>
           <Link href="/about">About</Link>
         </nav>
 
         <nav className="footer-nav" aria-label="Join">
           <span className="footer-heading">Join</span>
+          <Link href="/volunteer">Volunteer</Link>
           <Link href="/login">Sign in / create account</Link>
         </nav>
 

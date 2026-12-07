@@ -1,0 +1,90 @@
+import type { PrismaClient } from '@prisma/client'
+
+export interface CaseLedger {
+  grossRaisedPaise: number
+  feesPaise: number
+  netRaisedPaise: number
+  refundedPaise: number
+  sweptToFundPaise: number
+  disbursedPaise: number
+  balancePaise: number
+  goalPaise: number
+  backerCount: number
+  disbursements: { id: string; category: string; amountPaise: number; note: string | null; createdAt: Date }[]
+  finalizedAt: Date | null
+}
+
+export interface CourtTrail {
+  stage: string
+  courtName: string | null
+  filingRef: string | null
+  filedAt: Date | null
+  resolvedAt: Date | null
+  outcomeSummary: string | null
+  counsel: string[]
+}
+
+export async function getCaseLedger(db: PrismaClient, caseId: string): Promise<CaseLedger | null> {
+  const caseRec = await db.case.findUnique({ where: { id: caseId } })
+  if (!caseRec) return null
+
+  const [captured, refunded, swept, rows, backerCount] = await Promise.all([
+    db.contribution.aggregate({
+      where: { caseId, status: 'CAPTURED' },
+      _sum: { grossAmountPaise: true, totalFeePaise: true, netToCasePaise: true },
+    }),
+    db.contribution.aggregate({ where: { caseId, status: 'REFUNDED' }, _sum: { grossAmountPaise: true } }),
+    db.ledgerEntry.aggregate({ where: { caseId, type: 'SURPLUS_SWEEP' }, _sum: { amountPaise: true } }),
+    db.disbursement.findMany({ where: { caseId }, orderBy: { createdAt: 'asc' } }),
+    db.backer.count({ where: { caseId, kind: 'BACKER' } }),
+  ])
+
+  const netRaisedPaise = captured._sum.netToCasePaise ?? 0
+  const sweptToFundPaise = swept._sum.amountPaise ?? 0
+  const disbursedPaise = rows.reduce((sum, r) => sum + r.amountPaise, 0)
+
+  return {
+    grossRaisedPaise: captured._sum.grossAmountPaise ?? 0,
+    feesPaise: captured._sum.totalFeePaise ?? 0,
+    netRaisedPaise,
+    refundedPaise: refunded._sum.grossAmountPaise ?? 0,
+    sweptToFundPaise,
+    disbursedPaise,
+    balancePaise: netRaisedPaise - sweptToFundPaise - disbursedPaise,
+    goalPaise: caseRec.goalAmountPaise,
+    backerCount,
+    disbursements: rows.map((r) => ({
+      id: r.id,
+      category: r.category,
+      amountPaise: r.amountPaise,
+      note: r.note,
+      createdAt: r.createdAt,
+    })),
+    finalizedAt: caseRec.finalizedAt,
+  }
+}
+
+export async function getCourtTrail(db: PrismaClient, caseId: string): Promise<CourtTrail | null> {
+  const caseRec = await db.case.findUnique({
+    where: { id: caseId },
+    include: {
+      assignments: {
+        where: { kind: 'PRIMARY', status: 'ACTIVE' },
+        orderBy: { assignedAt: 'asc' },
+        include: { volunteer: { include: { user: { select: { name: true } } } } },
+      },
+    },
+  })
+  if (!caseRec) return null
+  return {
+    stage: caseRec.stage,
+    courtName: caseRec.courtName,
+    filingRef: caseRec.filingRef,
+    filedAt: caseRec.filedAt,
+    resolvedAt: caseRec.resolvedAt,
+    outcomeSummary: caseRec.outcomeSummary,
+    counsel: caseRec.assignments
+      .map((a) => a.volunteer.user.name)
+      .filter((n): n is string => typeof n === 'string' && n.length > 0),
+  }
+}

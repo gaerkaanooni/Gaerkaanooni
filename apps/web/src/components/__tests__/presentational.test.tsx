@@ -43,7 +43,11 @@ describe('Countdown', () => {
   })
   it('shows ended once past the deadline', () => {
     render(<Countdown deadlineAt={new Date('2025-12-31T00:00:00Z')} now={now} />)
-    expect(screen.getByText('Ended')).toBeInTheDocument()
+    expect(screen.getByText('Funding closed')).toBeInTheDocument()
+  })
+  it('says the matter is being settled when closing', () => {
+    render(<Countdown deadlineAt={new Date('2025-12-31T00:00:00Z')} now={now} closing />)
+    expect(screen.getByText('Deadline passed, being settled')).toBeInTheDocument()
   })
 })
 

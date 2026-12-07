@@ -13,13 +13,13 @@ test.describe('navigation responsiveness', () => {
     const nav = primaryNav(page)
     const toggle = page.getByRole('button', { name: /open menu/i })
     await expect(toggle).toBeVisible()
-    await expect(nav.getByRole('link', { name: /submit a case/i })).not.toBeVisible()
+    await expect(nav.getByRole('link', { name: /bring a matter/i })).not.toBeVisible()
 
     await toggle.click()
     await expect(page.getByRole('button', { name: /close menu/i })).toBeVisible()
-    await expect(nav.getByRole('link', { name: /submit a case/i })).toBeVisible()
+    await expect(nav.getByRole('link', { name: /bring a matter/i })).toBeVisible()
     await expect(nav.getByRole('link', { name: /volunteer/i })).toBeVisible()
-    await expect(nav.getByRole('link', { name: /urgent intake/i })).toBeVisible()
+    await expect(nav.getByRole('link', { name: /urgent help/i })).toBeVisible()
     await expect(nav.getByRole('link', { name: /about/i })).toBeVisible()
 
     await nav.getByRole('link', { name: /about/i }).click()
@@ -33,7 +33,7 @@ test.describe('navigation responsiveness', () => {
 
     const nav = primaryNav(page)
     await expect(page.getByRole('button', { name: /open menu/i })).not.toBeVisible()
-    const submit = nav.getByRole('link', { name: /submit a case/i })
+    const submit = nav.getByRole('link', { name: /bring a matter/i })
     const volunteer = nav.getByRole('link', { name: /volunteer/i })
     await expect(submit).toBeVisible()
     await expect(volunteer).toBeVisible()
@@ -47,7 +47,7 @@ test.describe('navigation responsiveness', () => {
   test('the homepage hero still renders on a narrow phone viewport', async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 640 })
     await page.goto('/')
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Gaerkaanooni')
-    await expect(page.getByText('Legal matters, funded by the public', { exact: true })).toBeVisible()
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('They act gaerkaanooni. We go to court.')
+    await expect(page.getByText(/the citizen.s court fund/i).first()).toBeVisible()
   })
 })

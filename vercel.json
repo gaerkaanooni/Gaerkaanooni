@@ -3,6 +3,7 @@
   "buildCommand": "npm run db:generate --workspace @pil/db && npm run build",
   "outputDirectory": "apps/web/.next",
   "framework": "nextjs",
+  "crons": [{ "path": "/api/cron/settle", "schedule": "30 18 * * *" }],
   "git": {
     "deploymentEnabled": {
       "main": true

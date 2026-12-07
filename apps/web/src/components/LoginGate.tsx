@@ -130,7 +130,7 @@ export default function LoginGate() {
           </p>
           {devCode && (
             <p className="gate-devcode">
-              Mock mode — your code is <strong>{devCode}</strong>
+              Mock mode: your code is <strong>{devCode}</strong>
             </p>
           )}
           <label htmlFor="gate-code">6-digit code</label>
@@ -162,7 +162,7 @@ export default function LoginGate() {
       </button>
 
       <p className="gate-muted">
-        Staff? Use your email &amp; password — <a href="/login/staff">staff sign-in →</a>
+        Staff? Use your email &amp; password. <a href="/login/staff">staff sign-in →</a>
       </p>
     </div>
   )

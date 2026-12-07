@@ -78,7 +78,7 @@ export default async function DashboardPage() {
       <section aria-label="Offers of help">
         <h2>Offers of help</h2>
         <p className="section-lede">
-          Volunteers offering to take on a matter. Confirming checks their capacity first — a stale
+          Volunteers offering to take on a matter. Confirming checks their capacity first. A stale
           offer can never over-commit anyone.
         </p>
         <VolunteerRequestsQueue />

@@ -7,7 +7,7 @@ import VolunteerWorkspace from '@/components/VolunteerWorkspace'
 export const dynamic = 'force-dynamic'
 
 export const metadata = {
-  title: 'Volunteer as a lawyer — Gaerkaanooni',
+  title: 'Volunteer as a lawyer',
 }
 
 /**
@@ -48,7 +48,7 @@ export default async function VolunteerPage() {
         <p className="lede">
           Most people who reach us have a lawful claim and no lawyer. Volunteer lawyers screen urgent
           matters, offer counsel on funded campaigns, and log every hour toward pro-bono certificates
-          and CSR reports. You set your own capacity — we never assign beyond it.
+          and CSR reports. You set your own capacity. We never assign beyond it.
         </p>
         <div className="principles">
           {commitments.map((c, i) => (
@@ -86,12 +86,12 @@ export default async function VolunteerPage() {
         <h1>Apply to join the volunteer panel</h1>
         <p className="lede">
           Tell us where you practise and how many matters you can carry at once. The coordinators
-          review every application — usually within a few days.
+          review every application, usually within a few days.
         </p>
         {application?.status === 'REJECTED' && (
           <p role="status" className="gate-note">
             Your previous application was not approved
-            {application.decisionReason ? ` — ${application.decisionReason}` : ''}. You are welcome to
+            {application.decisionReason ? `: ${application.decisionReason}` : ''}. You are welcome to
             apply again.
           </p>
         )}

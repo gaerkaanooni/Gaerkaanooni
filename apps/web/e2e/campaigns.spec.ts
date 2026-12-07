@@ -76,7 +76,7 @@ test('rejects a submission with missing required fields', async ({ request }) =>
 
 test('home page renders', async ({ page }) => {
   await page.goto('/')
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Gaerkaanooni')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('They act gaerkaanooni. We go to court.')
 })
 
 test('health endpoint reports platform config', async ({ request }) => {
@@ -123,7 +123,7 @@ test('a pledge is captured end to end and reflected in raised totals', async ({ 
   await expect(page.getByText(/thank you/i)).toBeVisible()
 
   await page.goto(`/campaigns/${id}`)
-  await expect(page.getByText('₹95')).toBeVisible()
+  await expect(page.getByLabel('Funding progress').getByText('₹95')).toBeVisible()
 })
 
 test('a visitor can submit a case through the UI', async ({ page }) => {
@@ -141,7 +141,7 @@ test('a visitor can file an urgent response intake through the UI', async ({ pag
   await page.goto('/response')
   await page.getByLabel(/what happened/i).fill('Imminent demolition of 40 homes.')
   await page.getByRole('button', { name: /submit/i }).click()
-  await expect(page.getByText(/urgent response request was received/i)).toBeVisible()
+  await expect(page.getByText(/request is on the response desk/i)).toBeVisible()
 })
 
 test('the operations dashboard is visible to staff', async ({ page }) => {

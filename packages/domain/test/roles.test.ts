@@ -24,6 +24,14 @@ describe('canPerform', () => {
     expect(canPerform('LAWYER', 'case.finalize')).toBe(false)
   })
 
+  it('lets lawyers advance a funded case but only admins release money', () => {
+    expect(canPerform('LAWYER', 'case.advance')).toBe(true)
+    expect(canPerform('ADMIN', 'case.advance')).toBe(true)
+    expect(canPerform('INTERN', 'case.advance')).toBe(false)
+    expect(canPerform('ADMIN', 'case.disburse')).toBe(true)
+    expect(canPerform('LAWYER', 'case.disburse')).toBe(false)
+  })
+
   it('restricts finance views to admins but dashboard to all staff', () => {
     expect(canPerform('INTERN', 'dashboard.view')).toBe(true)
     expect(canPerform('BACKER', 'dashboard.view')).toBe(false)

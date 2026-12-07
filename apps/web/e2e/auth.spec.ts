@@ -53,7 +53,7 @@ test.describe('public email-OTP auth', () => {
     await expect(page.getByText(/sign out/i)).toBeVisible()
     await page.goto('/')
     await expect(
-      page.getByRole('navigation', { name: 'Primary' }).getByRole('link', { name: /submit a case/i }),
+      page.getByRole('navigation', { name: 'Primary' }).getByRole('link', { name: /bring a matter/i }),
     ).toBeVisible()
   })
 

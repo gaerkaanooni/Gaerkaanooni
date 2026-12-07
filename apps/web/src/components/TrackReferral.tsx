@@ -30,7 +30,7 @@ const STEPS: { status: TrackStatus; no: string; title: string; body: string }[] 
     status: 'CONTACTED',
     no: '02',
     title: 'Reached out',
-    body: 'We have reached the person — or their circle — in the way that was safe for the situation.',
+    body: 'We have reached the person, or their circle, in the way that was safe for the situation.',
   },
   {
     status: 'ASSISTED',
@@ -63,7 +63,7 @@ export default function TrackReferral({ initialCode }: { initialCode?: string })
     e.preventDefault()
     const value = code.trim().toUpperCase()
     if (value.length < 12) {
-      setError('Enter the full docket number — GAER-XXXX-XXXX, as it was shown when the referral was filed.')
+      setError('Enter the full reference number, GAER-XXXX-XXXX, as it was shown when the referral was filed.')
       return
     }
     setError('')
@@ -92,7 +92,7 @@ export default function TrackReferral({ initialCode }: { initialCode?: string })
   return (
     <div className="referral-track">
       <form onSubmit={submit} className="track-form">
-        <label htmlFor="referral-code">Your docket number</label>
+        <label htmlFor="referral-code">Your reference number</label>
         <input
           id="referral-code"
           value={code}
@@ -104,7 +104,7 @@ export default function TrackReferral({ initialCode }: { initialCode?: string })
           aria-describedby="referral-code-hint"
         />
         <p id="referral-code-hint" className="muted" style={{ marginTop: 8, fontSize: '0.9rem' }}>
-          Quoted verbatim when your referral was filed. No account is needed — the number tracks the matter, not
+          Quoted verbatim when your referral was filed. No account is needed. The number tracks the matter, not
           the person.
         </p>
         <button type="submit" className="button" disabled={busy}>
@@ -140,7 +140,7 @@ export default function TrackReferral({ initialCode }: { initialCode?: string })
                   <span className="step-no">{s.no}</span>
                   <div>
                     <h3>{s.title}</h3>
-                    <p>{reached ? s.body : 'Next step — it will show up here when it happens.'}</p>
+                    <p>{reached ? s.body : 'Next step: it will show up here when it happens.'}</p>
                   </div>
                 </li>
               )

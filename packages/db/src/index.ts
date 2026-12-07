@@ -97,3 +97,15 @@ export {
   type EngagementBoard,
   type AssignmentRequestListRow,
 } from './services/volunteers'
+export {
+  assignCounsel,
+  markFiled,
+  markInProgress,
+  markResolved,
+  recordDisbursement,
+  type RecordDisbursementInput,
+  type DisbursementCategoryName,
+} from './services/case-progress'
+export { getCaseLedger, getCourtTrail, type CaseLedger, type CourtTrail } from './services/case-ledger'
+export { stubRefundGateway, type RefundGateway } from './services/gateway'
+export { runDeadlineSettlement, type SettlementSummary } from './services/settlement'

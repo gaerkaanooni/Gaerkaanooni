@@ -6,6 +6,7 @@ import {
   publishResponsePage,
   refundExpiredCampaign,
   seedResponseFund,
+  stubRefundGateway,
   verifyUrgentSubmission,
 } from '@pil/db'
 import { expect, type APIRequestContext, type Page } from '@playwright/test'
@@ -166,7 +167,7 @@ export const publishResponse = (caseId: string, actorId?: string) =>
 
 export const expireCase = (caseId: string, actorId: string) => markExpired(db, { caseId, actorId })
 export const refundCase = (caseId: string, actorId: string) =>
-  refundExpiredCampaign(db, { caseId, actorId })
+  refundExpiredCampaign(db, { caseId, actorId, gateway: stubRefundGateway }).then((r) => r.case)
 export const finalizeCase = (client: PrismaClient, caseId: string, actorId: string) =>
   finalizeFundedCampaign(client, { caseId, actorId })
 

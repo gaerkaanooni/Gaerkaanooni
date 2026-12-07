@@ -36,7 +36,13 @@ function loadRazorpayScript(): Promise<void> {
 
 const inr = (paise: number) => `₹${(paise / 100).toLocaleString('en-IN')}`
 
-export default function BackForm({ campaignId }: { campaignId: string }) {
+export default function BackForm({
+  campaignId,
+  mode,
+}: {
+  campaignId: string
+  mode: 'live' | 'stub' | 'disabled'
+}) {
   const [amount, setAmount] = useState('')
   const [step, setStep] = useState<Step>('amount')
   const [method, setMethod] = useState<Method>('UPI')
@@ -134,6 +140,15 @@ export default function BackForm({ campaignId }: { campaignId: string }) {
     setError('')
   }
 
+  if (mode === 'disabled') {
+    return (
+      <div className="checkout">
+        <p className="checkout-title">Pledging opens soon</p>
+        <p>We are not taking payments yet. Follow this matter and we will tell you the day it opens.</p>
+      </div>
+    )
+  }
+
   if (step === 'checkout') {
     return (
       <div className="checkout">
@@ -169,7 +184,7 @@ export default function BackForm({ campaignId }: { campaignId: string }) {
           ))}
         </div>
 
-        <p className="sandbox-note">Sandbox checkout — no real money moves.</p>
+        <p className="sandbox-note">Sandbox checkout. No real money moves.</p>
         <div className="checkout-actions">
           <button type="button" onClick={pay}>
             Pay {inr(grossPaise)} securely
@@ -205,7 +220,7 @@ export default function BackForm({ campaignId }: { campaignId: string }) {
         <p className="done-check" aria-hidden="true">
           ✓
         </p>
-        <p>Thank you — your pledge is recorded.</p>
+        <p>Thank you. Your pledge is recorded.</p>
         <div className="receipt">
           <div className="receipt-row">
             <span>Reference</span>
@@ -225,8 +240,8 @@ export default function BackForm({ campaignId }: { campaignId: string }) {
           </div>
         </div>
         <p className="receipt-note">
-          The 5% platform fee covers payment processing — it is never charged on top. If the goal is missed, you get a
-          full refund.
+          The 5% platform fee covers payment processing. It is never charged on top. If this matter misses its goal by
+          the deadline, your pledge is refunded in full.
         </p>
         <div className="cta-row">
           <Link href="/my">View your docket →</Link>
@@ -267,12 +282,13 @@ export default function BackForm({ campaignId }: { campaignId: string }) {
         disabled={busy}
         placeholder="Your amount, in rupees"
       />
+      {mode === 'stub' && <p className="sandbox-note">Sandbox mode: no real money moves.</p>}
       <button type="submit" disabled={busy}>
         {busy ? 'Contacting…' : 'Back this campaign'}
       </button>
       <p className="back-reassure">
-        You are only charged if this matter reaches its goal — otherwise every backer is refunded in full. 95% reaches
-        the case.{' '}
+        You are charged today. If this matter misses its goal by the deadline, your pledge is refunded in full. 95% of
+        what you give reaches the case.{' '}
         <Link href="/legal/terms">
           Terms
         </Link>

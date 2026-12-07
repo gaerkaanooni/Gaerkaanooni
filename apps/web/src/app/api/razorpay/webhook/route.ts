@@ -1,57 +1,107 @@
 import { NextResponse } from 'next/server'
 import { captureContribution, prisma } from '@pil/db'
 import { DomainError } from '@pil/domain'
-import { isPaymentsEnabled, verifyWebhookSignature } from '@/lib/payments'
+import { verifyWebhookSignature } from '@/lib/payments'
+
+interface PaymentEntity {
+  id?: string
+  order_id?: string | null
+  amount?: number
+  fee?: number | null
+}
 
 interface RazorpayWebhook {
   event: string
   payload?: {
-    payment?: {
-      entity?: {
-        id?: string
-        order_id?: string | null
-        amount?: number
-      }
+    payment?: { entity?: PaymentEntity }
+    refund?: { entity?: { id?: string; payment_id?: string; amount?: number } }
+  }
+}
+
+async function processEvent(event: RazorpayWebhook): Promise<void> {
+  if (event.event === 'payment.captured') {
+    const entity = event.payload?.payment?.entity
+    const orderId = entity?.order_id
+    if (!entity || !orderId) return
+    const contrib = await prisma.contribution.findFirst({ where: { razorpayOrderId: orderId } })
+    if (!contrib) return
+    if (entity.amount !== contrib.grossAmountPaise) {
+      await prisma.auditLog.create({
+        data: {
+          action: 'payment.amount-mismatch',
+          caseId: contrib.caseId,
+          amountPaise: contrib.grossAmountPaise,
+          reason: 'Webhook payment amount differs from the pledge amount; not captured',
+          meta: { paymentId: entity.id ?? null, reportedAmountPaise: entity.amount ?? null },
+        },
+      })
+      return
     }
+    await captureContribution(prisma, {
+      contributionId: contrib.id,
+      gatewayFeePaise: entity.fee ?? 0,
+      razorpayPaymentId: entity.id ?? null,
+    })
+    return
+  }
+
+  if (event.event === 'refund.processed' || event.event === 'refund.failed') {
+    const refund = event.payload?.refund?.entity
+    if (!refund?.payment_id) return
+    const contrib = await prisma.contribution.findUnique({ where: { razorpayPaymentId: refund.payment_id } })
+    if (!contrib) return
+    const processed = event.event === 'refund.processed'
+    await prisma.auditLog.create({
+      data: {
+        action: processed ? 'refund.gateway-processed' : 'refund.gateway-failed',
+        caseId: contrib.caseId,
+        amountPaise: refund.amount ?? null,
+        reason: processed ? 'Gateway reports the refund as processed' : 'Gateway reports the refund as failed',
+        meta: { refundId: refund.id ?? null, paymentId: refund.payment_id, contributionId: contrib.id },
+      },
+    })
   }
 }
 
 export async function POST(request: Request) {
   const rawBody = await request.text()
   const signature = request.headers.get('x-razorpay-signature')
+  const secret = process.env.RAZORPAY_WEBHOOK_SECRET
 
-  if (!isPaymentsEnabled()) {
-    return NextResponse.json({ error: 'Payments are not configured' }, { status: 400 })
+  if (!secret) {
+    return NextResponse.json({ error: 'Webhook is not configured' }, { status: 400 })
   }
   if (!signature) {
     return NextResponse.json({ error: 'Missing signature' }, { status: 400 })
   }
-  const valid = verifyWebhookSignature({
-    body: rawBody,
-    signature,
-    secret: process.env.RAZORPAY_KEY_SECRET!,
-  })
-  if (!valid) {
+  if (!verifyWebhookSignature({ body: rawBody, signature, secret })) {
     return NextResponse.json({ error: 'Invalid signature' }, { status: 400 })
   }
 
+  let event: RazorpayWebhook
   try {
-    const event = JSON.parse(rawBody) as RazorpayWebhook
-    if (event.event !== 'payment.captured') {
-      return NextResponse.json({ ok: true })
-    }
-    const orderId = event.payload?.payment?.entity?.order_id
-    if (!orderId) {
-      return NextResponse.json({ ok: true })
-    }
+    event = JSON.parse(rawBody) as RazorpayWebhook
+  } catch {
+    return NextResponse.json({ error: 'Invalid body' }, { status: 400 })
+  }
 
-    const contrib = await prisma.contribution.findFirst({ where: { razorpayOrderId: orderId } })
-    if (!contrib) {
-      return NextResponse.json({ error: 'Contribution not found' }, { status: 404 })
+  const eventId = request.headers.get('x-razorpay-event-id')
+  if (eventId) {
+    try {
+      await prisma.webhookEvent.create({ data: { id: eventId, type: event.event } })
+    } catch (err) {
+      if ((err as { code?: string }).code === 'P2002') {
+        return NextResponse.json({ ok: true, duplicate: true })
+      }
+      throw err
     }
-    await captureContribution(prisma, { contributionId: contrib.id, gatewayFeePaise: 0 })
-    return NextResponse.json({ ok: true, status: 'CAPTURED' })
+  }
+
+  try {
+    await processEvent(event)
+    return NextResponse.json({ ok: true })
   } catch (err) {
+    if (eventId) await prisma.webhookEvent.delete({ where: { id: eventId } }).catch(() => undefined)
     if (err instanceof DomainError) {
       return NextResponse.json({ error: err.message }, { status: 400 })
     }

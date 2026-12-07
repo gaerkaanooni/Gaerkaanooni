@@ -4,7 +4,7 @@ import type { PrismaClient } from '@prisma/client'
  * The backer's docket — a signed-in citizen's own record on the platform.
  *
  * Pledges: the contributions made while signed in, each with its audited fee
- * split and current escrow state, joined to the case it funded.
+ * split and current state, joined to the case it funded.
  * Follows: the cases the citizen is following without pledging.
  *
  * Anonymous pledges (backerId null / 'anonymous') are deliberately invisible
@@ -26,7 +26,7 @@ export interface BackerPledge {
   totalFeePaise: number
   gatewayFeePaise: number
   netToCasePaise: number
-  status: 'PENDING' | 'CAPTURED' | 'REFUNDED'
+  status: 'CAPTURED' | 'REFUND_PENDING' | 'REFUNDED'
   createdAt: Date
 }
 
@@ -69,7 +69,7 @@ export async function getBackerDocket(db: PrismaClient, input: { userId: string 
   }
   const [contributions, follows] = await Promise.all([
     db.contribution.findMany({
-      where: { backerId: userId },
+      where: { backerId: userId, status: { not: 'PENDING' } },
       include: { case: true },
       orderBy: { createdAt: 'desc' },
     }),
@@ -107,7 +107,7 @@ export async function getBackerDocket(db: PrismaClient, input: { userId: string 
     totalFeePaise: c.totalFeePaise,
     gatewayFeePaise: c.gatewayFeePaise,
     netToCasePaise: c.netToCasePaise,
-    status: c.status,
+    status: c.status as BackerPledge['status'],
     createdAt: c.createdAt,
   }))
 

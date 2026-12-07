@@ -58,8 +58,9 @@ export default function Nav({
           if (t.closest('a') || t.closest('button')) setOpen(false)
         }}
       >
-        <Link href="/submit">Submit a case</Link>
-        <Link href="/response">Urgent intake</Link>
+        <Link href="/#docket">The docket</Link>
+        <Link href="/submit">Bring a matter</Link>
+        <Link href="/response">Urgent help</Link>
         <Link href="/volunteer">Volunteer</Link>
         <Link href="/about">About</Link>
         {signedIn ? (

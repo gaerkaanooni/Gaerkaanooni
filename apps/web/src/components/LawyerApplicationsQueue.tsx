@@ -50,7 +50,7 @@ export default function LawyerApplicationsQueue() {
 
   async function decide(row: ApplicationRow, decision: 'approved' | 'rejected') {
     const reason =
-      decision === 'approved' ? `Bar details verified — welcome to the panel` : (rejectReasons[row.id] ?? '').trim()
+      decision === 'approved' ? `Bar details verified: welcome to the panel` : (rejectReasons[row.id] ?? '').trim()
     if (!reason) {
       setError('A rejection reason is required')
       return

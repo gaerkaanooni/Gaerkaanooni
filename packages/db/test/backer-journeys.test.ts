@@ -54,12 +54,16 @@ describe('getBackerDocket', () => {
       gatewayFeePaise: 0,
     })
 
+    // An unpaid checkout is not a pledge: it stays off the docket until captured.
+    expect((await getBackerDocket(db, { userId: 'user_1' })).pledges).toHaveLength(0)
+    await captureContribution(db, { contributionId: contrib.id, gatewayFeePaise: 0 })
+
     const docket = await getBackerDocket(db, { userId: 'user_1' })
 
     expect(docket.pledges).toHaveLength(1)
     const p = docket.pledges[0]!
     expect(p.id).toBe(contrib.id)
-    expect(p.status).toBe('PENDING')
+    expect(p.status).toBe('CAPTURED')
     expect(p.grossAmountPaise).toBe(10_000)
     // 5% platform fee, inclusive — never on top.
     expect(p.totalFeePaise).toBe(500)
@@ -70,12 +74,7 @@ describe('getBackerDocket', () => {
 
     // Totals: pledged gross (not refunded) and captured net.
     expect(docket.pledgesTotalPaise).toBe(10_000)
-    expect(docket.netToCasesTotalPaise).toBe(0)
-
-    await captureContribution(db, { contributionId: contrib.id, gatewayFeePaise: 0 })
-    const afterCapture = await getBackerDocket(db, { userId: 'user_1' })
-    expect(afterCapture.pledges[0]?.status).toBe('CAPTURED')
-    expect(afterCapture.netToCasesTotalPaise).toBe(9_500)
+    expect(docket.netToCasesTotalPaise).toBe(9_500)
   })
 
   it('never shows other citizens’ money or anonymous pledges', async () => {

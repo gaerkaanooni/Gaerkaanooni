@@ -10,6 +10,8 @@ export type Action =
   | 'case.update'
   | 'case.refund'
   | 'case.finalize'
+  | 'case.advance'
+  | 'case.disburse'
   | 'dashboard.view'
   | 'finance.view'
   | 'case.back'
@@ -26,6 +28,8 @@ const ALLOWED: Readonly<Record<Action, readonly Role[]>> = {
   'case.update': ['INTERN', 'LAWYER', 'ADMIN'],
   'case.refund': ['ADMIN'],
   'case.finalize': ['ADMIN'],
+  'case.advance': ['LAWYER', 'ADMIN'],
+  'case.disburse': ['ADMIN'],
   'dashboard.view': STAFF_ROLES,
   'finance.view': ['ADMIN'],
   'case.back': ['BACKER', 'PUBLIC', 'INTERN', 'LAWYER', 'ADMIN'],

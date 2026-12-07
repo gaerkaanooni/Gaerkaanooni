@@ -37,11 +37,11 @@ export const metadata: Metadata = {
     ? new URL(process.env.NEXT_PUBLIC_SITE_URL)
     : undefined,
   title: {
-    default: 'Gaerkaanooni',
-    template: '%s — Gaerkaanooni',
+    default: "Gaerkaanooni: the citizen's court fund",
+    template: '%s | Gaerkaanooni',
   },
   description:
-    "A fair hearing shouldn't depend on what you can afford. Legal matters funded by the public — every case screened by a lawyer, every rupee audited, every matter followed to its judgment.",
+    "Lawyers screen every matter, the public funds it, and every rupee is published. Charged when you pledge, refunded in full if the goal is missed.",
   applicationName: 'Gaerkaanooni',
   icons: {
     icon: '/icon.svg',
@@ -49,18 +49,18 @@ export const metadata: Metadata = {
   },
   openGraph: {
     type: 'website',
-    title: 'Gaerkaanooni — Fund the legal matters that need a hearing',
+    title: "Gaerkaanooni: the citizen's court fund",
     description:
-      "A fair hearing shouldn't depend on what you can afford. Legal matters funded by the public — every case screened by a lawyer, every rupee audited, every matter followed to its judgment.",
+      "Lawyers screen every matter, the public funds it, and every rupee is published. Charged when you pledge, refunded in full if the goal is missed.",
     url: process.env.NEXT_PUBLIC_SITE_URL ?? undefined,
     siteName: 'Gaerkaanooni',
     images: ['/opengraph-image.svg'],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Gaerkaanooni — Fund the legal matters that need a hearing',
+    title: "Gaerkaanooni: the citizen's court fund",
     description:
-      "A fair hearing shouldn't depend on what you can afford. Legal matters funded by the public.",
+      "Lawyers screen every matter, the public funds it, and every rupee is published. Charged when you pledge, refunded in full if the goal is missed.",
     images: ['/opengraph-image.svg'],
   },
 }

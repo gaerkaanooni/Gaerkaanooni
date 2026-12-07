@@ -22,7 +22,7 @@ export default function FollowButton({ campaignId }: { campaignId: string }) {
       setFollowed(true)
       void track({ name: 'follow', props: { campaignId } })
     } catch {
-      setError('Could not follow this case.')
+      setError('Could not follow this matter.')
     } finally {
       setBusy(false)
     }
@@ -39,7 +39,7 @@ export default function FollowButton({ campaignId }: { campaignId: string }) {
         {followed ? 'Following' : busy ? 'Following…' : 'Follow'}
       </button>
       <span aria-live="polite" className="sr-only">
-        {followed ? 'Following this case' : ''}
+        {followed ? 'Following this matter' : ''}
       </span>
       {error && <p role="alert">{error}</p>}
     </div>

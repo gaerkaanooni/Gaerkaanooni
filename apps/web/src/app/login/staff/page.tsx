@@ -1,7 +1,7 @@
 import LoginForm from '@/components/LoginForm'
 
 export const metadata = {
-  title: 'Staff sign-in — Gaerkaanooni',
+  title: 'Staff sign-in',
 }
 
 export default function StaffLoginPage() {
@@ -11,7 +11,7 @@ export default function StaffLoginPage() {
       <h1>Staff sign in</h1>
       <LoginForm />
       <p className="gate-muted">
-        A citizen? Sign in with OTP or Google — <a href="/login">public sign-in →</a>
+        A citizen? Sign in with OTP or Google. <a href="/login">public sign-in →</a>
       </p>
     </main>
   )

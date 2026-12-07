@@ -3,6 +3,7 @@ import type { PrismaClient } from '@prisma/client'
 import { getTestDb, resetDb } from '@pil/testkit'
 import { publishCampaign, screenCase, submitCampaign } from '../src/services/case-flows'
 import { backCase, captureContribution, refundContribution } from '../src/services/contributions'
+import { stubRefundGateway } from '../src/services/gateway'
 import { seedResponseFund } from '../src/services/finance'
 import { postCaseUpdate } from '../src/services/updates'
 import { getCaseList, getFinancialSummary, getVolunteerDirectory } from '../src/services/dashboard'
@@ -74,7 +75,7 @@ describe('getCaseList', () => {
     const big = await liveCampaign('Big')
     const contrib = await backCase(db, { caseId: big.id, backerId: 'u1', grossAmountPaise: 2_500_000, gatewayFeePaise: 0 })
     await captureContribution(db, { contributionId: contrib.id, gatewayFeePaise: 0 })
-    await refundContribution(db, { contributionId: contrib.id, actorId: 'ops', reason: 'Duplicate pledge' })
+    await refundContribution(db, { contributionId: contrib.id, actorId: 'ops', reason: 'Duplicate pledge', gateway: stubRefundGateway })
 
     const rows = await getCaseList(db)
     expect(rows.find((r) => r.id === overdue.id)?.overdueUpdate).toBe(true)
@@ -126,7 +127,7 @@ describe('getFinancialSummary', () => {
     const c2 = await backCase(db, { caseId: live.id, backerId: 'u2', grossAmountPaise: 20_000, gatewayFeePaise: 0 })
     await captureContribution(db, { contributionId: c1.id, gatewayFeePaise: 0 })
     await captureContribution(db, { contributionId: c2.id, gatewayFeePaise: 0 })
-    await refundContribution(db, { contributionId: c1.id, actorId: 'ops', reason: 'Test refund' })
+    await refundContribution(db, { contributionId: c1.id, actorId: 'ops', reason: 'Test refund', gateway: stubRefundGateway })
     await seedResponseFund(db, 50_000)
 
     const summary = await getFinancialSummary(db)

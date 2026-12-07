@@ -28,17 +28,27 @@ netToCasePaise  = grossPaise − totalFeePaise
 *captured net* reaches the goal. The transition is evaluated on every captured contribution
 (`captureContribution`).
 
-## 4. Refunds
+## 4. Charge now, refund on miss
 
-- A refund returns **100% of gross** to the backer, regardless of the split.
-- The gateway-fee reversal is recorded in the audit `meta.gatewayFeeReversed`.
-- `requiresSignOff(amountPaise, signoffLimitPaise)` is true for amounts ≥ the limit (₹25,000).
-  Refunds at or above the limit are flagged `meta.signoffRequired: true` and surfaced on the
-  dashboard's `needsSignoff` flag for a second pair of eyes.
+- A pledge is charged immediately. If the campaign misses its goal by the deadline, every captured
+  pledge is refunded at **100% of gross**.
+- Razorpay does not return its fee on refund, so the platform absorbs it. A refund writes a `REFUND`
+  ledger entry for gross and, when the recorded gateway fee is above zero, a `FEE` entry with
+  category `gatewayFeeAbsorbed`. Audit `meta` carries `gatewayFeeReversed: false`,
+  `gatewayFeeAbsorbedPaise`, and `refundId`.
+- Refund states: `CAPTURED` -> `REFUND_PENDING` (claimed; gateway call in flight or failed, retryable)
+  -> `REFUNDED`. A gateway failure writes audit `refund.failed` and leaves `REFUND_PENDING`.
+- `requiresSignOff(amountPaise, signoffLimitPaise)` is true for amounts >= the limit (Rs 25,000).
+  Those refunds are flagged `meta.signoffRequired: true` for a second pair of eyes.
+- Capture is atomic and idempotent: one transaction claims `PENDING` -> `CAPTURED`, writes the
+  ledger and audit rows, and checks the goal. A second or concurrent capture returns
+  `alreadyCaptured` and writes nothing. A reported gateway fee above the 5% total is clamped to the
+  total; the reported value is kept in the audit `meta`.
+- Unpaid (`PENDING`) checkouts are not pledges and are hidden from the backer docket.
 
 ## 5. Surplus sweep
 
-When a funded campaign is finalized, surplus = capturedNet − goal. `surplusToFundPercent: 25` of the
+When a funded campaign is finalized (once; `Case.finalizedAt` blocks a repeat, allowed from `FUNDED` through `RESOLVED`), surplus = capturedNet − goal. `surplusToFundPercent: 25` of the
 surplus is swept into the response fund as a `SURPLUS_SWEEP` ledger entry; the rest stays with the
 case for disbursement.
 
@@ -48,5 +58,13 @@ case for disbursement.
 - The net credited to a case equals gross minus 5% platform fee, with the gateway fee carved out of
   that 5% (never added on top).
 - A live campaign reaches `FUNDED` exactly when captured net ≥ goal.
-- Refunds always return full gross; sign-off is flagged at ₹25,000 and above.
+- Refunds always return full gross, and the gateway fee is absorbed by the platform; sign-off is flagged at ₹25,000 and above.
 - Overage on a funded campaign splits 25% to the response fund / 75% stays with the case.
+
+## 7. Deadline settlement
+
+`runDeadlineSettlement` covers funded-track cases past their deadline, each in its own try/catch:
+`LIVE` below goal is expired then refunded; `EXPIRED` (earlier partial failure) is refunded again;
+`FUNDED` or later with `finalizedAt` null and captured net >= goal is finalized. A case closes only
+when no `CAPTURED` or `REFUND_PENDING` pledge remains. Runs daily from `/api/cron/settle` and on
+demand from `POST /api/campaigns/[id]/settle` (ADMIN).

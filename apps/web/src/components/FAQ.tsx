@@ -3,35 +3,43 @@
 import { useState } from 'react'
 
 /**
- * FAQ — objection handling for a civic legal-funding platform. Each item
+ * FAQ: objection handling for a civic legal-funding platform. Each item
  * pre-empts the questions a donor or a person who needs help will have. Dignity-
  * first throughout: a person needing help is always "a person who needs a fair
  * hearing", never a label.
  */
 const FAQS: { q: string; a: string }[] = [
   {
-    q: 'Am I actually charged right away when I pledge?',
-    a: 'No. Your pledge is only charged if the matter reaches its goal by the deadline. If it does not, every backer is refunded in full, automatically.',
+    q: 'When am I charged?',
+    a: 'When you pledge. If the matter does not reach its goal by the deadline, your full pledge is returned to the original payment method, usually within 5 to 7 working days.',
   },
   {
     q: 'How do I know a matter is genuine?',
-    a: 'Nothing is funded without a volunteer lawyer on record confirming it is a real legal matter worth a hearing. Every screening decision is logged and visible.',
+    a: 'Nothing is listed until a volunteer lawyer on record has confirmed there is a real legal claim worth a hearing. Every screening decision is logged and visible.',
   },
   {
-    q: 'What does my money actually pay for?',
-    a: 'Court fees, counsel fees and expert evidence — tracked line-by-line on a public ledger for each matter. A flat 5% covers the platform and payment processing and is never charged on top.',
+    q: 'What does my money pay for?',
+    a: 'Court fees, counsel fees and expert evidence, listed line by line on a public ledger for each matter. 5% covers the platform and payment processing. It comes out of your pledge, never on top of it.',
   },
   {
-    q: 'Can I refer someone who needs help but hasn’t asked for it?',
-    a: 'Yes — you can put a matter forward and stay anonymous if you like. Their contact is only stored if they have agreed to be reached. No one is ever labeled by their circumstances.',
+    q: 'What if a matter raises more than its goal?',
+    a: 'Three quarters of the extra stays with the matter. One quarter goes to the response fund. Both movements appear on the ledger.',
+  },
+  {
+    q: 'Can I refer someone who has not asked for help?',
+    a: 'Yes. You can put a matter forward and stay anonymous. Their contact is stored only if they agree to be reached. No one is labelled by their circumstances.',
   },
   {
     q: 'Do I need a lawyer to submit a matter?',
-    a: 'No. You describe what happened in your own words; volunteer lawyers review it and guide it from there.',
+    a: 'No. You describe what happened in your own words. Volunteer lawyers review it and guide it from there.',
   },
   {
     q: 'Where does the response fund come from?',
-    a: 'A standing pool for urgent, same-day threats. It is funded by direct contributions and by a quarter of any campaign surplus — nothing else. Every draw is public.',
+    a: 'It is a standing pool for urgent, same-day threats. It is funded by direct contributions and by a quarter of any surplus, and nothing else. Every draw is public.',
+  },
+  {
+    q: 'Is my donation tax deductible?',
+    a: 'Not yet. We will say so here, clearly, when it is.',
   },
 ]
 
@@ -41,7 +49,7 @@ export default function FAQ() {
     <>
       <div className="section-head reveal">
         <span className="no">§ V</span>
-        <h2>Questions, answered</h2>
+        <h2>Questions</h2>
         <span className="line" />
       </div>
       <div className="faq-list reveal">

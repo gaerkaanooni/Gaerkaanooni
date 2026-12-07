@@ -147,7 +147,7 @@ export default function IntakeForm({
               </div>
             </div>
             <p style={{ maxWidth: 480, margin: '0 auto 16px' }}>
-              This number is yours alone — it tracks the matter, never the person. Save it, share it with no one who
+              This number is yours alone. It tracks the matter, never the person. Save it, share it with no one who
               should not know, and check progress any time without an account.
             </p>
             <a href={`/refer/track?code=${encodeURIComponent(trackingCode)}`} className="button">
@@ -190,7 +190,7 @@ export default function IntakeForm({
             id="referredFor"
             value={form.referredFor}
             onChange={(e) => set('referredFor', e.target.value)}
-            placeholder="Their name or initials — whatever feels right"
+            placeholder="Their name or initials, whatever feels right"
           />
         </>
       ) : (
@@ -246,7 +246,7 @@ export default function IntakeForm({
         id="whatHappened"
         value={form.whatHappened}
         onChange={(e) => set('whatHappened', e.target.value)}
-        placeholder="Plain words are enough — you do not need legal language."
+        placeholder="Plain words are enough. You do not need legal language."
       />
 
       {forWhom === 'other' ? (
@@ -258,7 +258,7 @@ export default function IntakeForm({
               id="contact"
               value={form.contact}
               onChange={(e) => set('contact', e.target.value)}
-              placeholder="Phone or email — optional"
+              placeholder="Phone or email, optional"
             />
             <label htmlFor="contactConsented">
               <input

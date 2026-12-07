@@ -25,7 +25,7 @@ export default function CaseTable({ rows }: { rows: CaseListRow[] }) {
               </td>
               <td className="flags">
                 <a href={`/dashboard/cases/${row.id}`} className="flag">
-                  Documents
+                  Case file
                 </a>
                 {row.overdueUpdate && <span className="flag">Update overdue</span>}
                 {row.staleStage && <span className="flag">Stale stage</span>}

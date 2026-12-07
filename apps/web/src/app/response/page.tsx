@@ -1,7 +1,7 @@
 import ResponseIntakeForm from '@/components/ResponseIntakeForm'
 
 export const metadata = {
-  title: 'Urgent intake — Gaerkaanooni',
+  title: 'Urgent intake',
 }
 
 export default function ResponsePage() {
@@ -9,7 +9,7 @@ export default function ResponsePage() {
     <main>
       <section className="hero reveal">
         <p className="kicker">Urgent response · for harms that cannot wait</p>
-        <h1>Help today — when waiting could make it worse</h1>
+        <h1>Help today, when waiting could make it worse</h1>
         <p className="lede">
           Some harms do not wait for a fundraising cycle: an eviction scheduled for tomorrow, a demolition, a person
           held without cause. Our response fund lets volunteer lawyers act the same day, with the money already in
@@ -17,7 +17,7 @@ export default function ResponsePage() {
         </p>
         <p className="explainer">
           Tell us what is happening as plainly as you can. You do not need legal language, and you do not need to be
-          the person directly affected — you can speak for them. We will assess urgency first.
+          the person directly affected. You can speak for them. We will assess urgency first.
         </p>
       </section>
 

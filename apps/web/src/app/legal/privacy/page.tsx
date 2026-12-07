@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
-  title: 'Privacy — Gaerkaanooni',
+  title: 'Privacy',
 }
 
 export default function PrivacyPage() {
@@ -11,7 +11,7 @@ export default function PrivacyPage() {
         <p className="kicker">Privacy</p>
         <h1>What we collect, and what we never do</h1>
         <p className="lede">
-          People trust us with sensitive matters — sometimes on behalf of someone else. This page says plainly what
+          People trust us with sensitive matters, sometimes on behalf of someone else. This page says plainly what
           we hold and why. No dark patterns, no buried clauses.
         </p>
       </section>
@@ -23,7 +23,7 @@ export default function PrivacyPage() {
             <strong>Account:</strong> your email address (via one-time code or Google) and, if you give it, a name.
           </li>
           <li>
-            <strong>Submissions:</strong> the matter details you write — including anything you choose to share
+            <strong>Submissions:</strong> the matter details you write, including anything you choose to share
             about yourself or, if you are referring someone else, about them.
           </li>
           <li>
@@ -43,7 +43,7 @@ export default function PrivacyPage() {
         <h3>Referring someone else</h3>
         <p>
           Their contact details are stored <strong>only if you tick the box saying they have agreed to be
-          contacted</strong>. Without that consent, we keep the matter description but no way to reach them — and we
+          contacted</strong>. Without that consent, we keep the matter description but no way to reach them, and we
           will never publish a person&rsquo;s identity without their okay.
         </p>
 
@@ -56,7 +56,7 @@ export default function PrivacyPage() {
 
         <h3>Cookies &amp; analytics opt-out</h3>
         <p>
-          We use essential cookies to keep you signed in. Analytics can be switched off at any time — say the word
+          We use essential cookies to keep you signed in. Analytics can be switched off at any time: say the word
           at <a href="mailto:help@gaerkaanooni.in">help@gaerkaanooni.in</a> and we disable it for you.
         </p>
 

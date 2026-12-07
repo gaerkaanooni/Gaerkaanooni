@@ -7,17 +7,20 @@ import { getPublicUser } from '@/lib/public-auth'
 export const dynamic = 'force-dynamic'
 
 export const metadata = {
-  title: 'My docket — Gaerkaanooni',
-  description:
-    'Your pledges on the audited record — what was escrowed, what reached the case, and what was refunded.',
+  title: 'My docket',
+  description: 'Your pledges, what reached each matter, and what was refunded.',
 }
 
 const STAGE_LABEL = (s: string) => s.replace(/_/g, ' ')
 
-const PLEDGE_STAMPS: Record<string, { label: string; cls: string }> = {
-  PENDING: { label: 'IN ESCROW', cls: 'stamp-warn' },
-  CAPTURED: { label: 'CAPTURED', cls: 'stamp-good' },
-  REFUNDED: { label: 'REFUNDED', cls: 'stamp-mute' },
+const PLEDGE_STAMPS: Record<string, { label: string; cls: string; note: string }> = {
+  CAPTURED: { label: 'PAID', cls: 'stamp-good', note: 'Charged and counted toward this matter.' },
+  REFUND_PENDING: {
+    label: 'REFUND IN PROGRESS',
+    cls: 'stamp-warn',
+    note: 'Your refund has been requested from the payment provider.',
+  },
+  REFUNDED: { label: 'REFUNDED', cls: 'stamp-mute', note: 'Returned in full to your original payment method.' },
 }
 
 const fmtDate = (d: Date) => new Intl.DateTimeFormat('en-IN', { dateStyle: 'medium' }).format(d)
@@ -31,9 +34,7 @@ export default async function MyDocketPage() {
         <p className="detail-category reveal">The ledger · your record</p>
         <h1 className="reveal d1">Your commitments, on the record</h1>
         <p className="lede reveal d2">
-          Every pledge made while signed in lives on a ledger you can read: escrowed until the goal is met,
-          captured on success, refunded in full on a miss. Sign in and your pledges and followed cases appear here —
-          with the same audited fee split shown on every receipt.
+          Every pledge you make while signed in is listed here with its fee split and its current state.
         </p>
         <div className="cta-row reveal d3">
           <Link href="/login" className="button">
@@ -44,8 +45,8 @@ export default async function MyDocketPage() {
           </Link>
         </div>
         <p className="muted reveal d4" style={{ marginTop: 14, fontSize: '0.9rem', maxWidth: 560 }}>
-          Pledges made without signing in are still recorded — the matter counts them either way — but they cannot be
-          attached to a personal docket.
+          Pledges made without signing in are still recorded and counted by the matter, but they cannot be attached to
+          a personal docket.
         </p>
       </main>
     )
@@ -60,8 +61,7 @@ export default async function MyDocketPage() {
       <div className="detail-file">
         <h1>Your commitments, on the record</h1>
         <p className="summary" style={{ marginTop: 10 }}>
-          Pledges signed in here carry the same audited split as every other rupee on this platform — 5% keeps the
-          lights on, 95% reaches the case. If a goal is missed, the ledger says so, and so does your refund.
+          Every pledge you make while signed in is listed here with its fee split and its current state.
         </p>
         <dl className="kpi-strip">
           <div className="kpi">
@@ -92,8 +92,7 @@ export default async function MyDocketPage() {
             <p className="kicker">Nothing on your ledger yet</p>
             <h3>Your first pledge lands here</h3>
             <p>
-              When you back a case, this page holds its receipt — amount, fee split, and its standing on the audited
-              ledger — until the matter is resolved.
+              When you back a matter, this page lists the amount, the fee split and the current state of your pledge.
             </p>
             <div className="cta-row">
               <Link href="/campaigns" className="button">
@@ -139,12 +138,7 @@ export default async function MyDocketPage() {
                   </div>
                 </div>
                 <p className="receipt-note">
-                  {p.status === 'PENDING' &&
-                    'Held in escrow — you are charged only if the matter reaches its goal. A miss means a full refund.'}
-                  {p.status === 'CAPTURED' &&
-                    'The goal was reached. Your net contribution is on the case ledger, exactly as shown.'}
-                  {p.status === 'REFUNDED' &&
-                    'This matter did not reach its goal. Your full pledge was returned; nothing held back.'}
+                  {PLEDGE_STAMPS[p.status]?.note ?? ''}
                 </p>
               </li>
             ))}
@@ -158,7 +152,7 @@ export default async function MyDocketPage() {
         </h2>
         {followed.length === 0 ? (
           <p className="muted" style={{ maxWidth: 560 }}>
-            Follow a case without pledging and track it here — every stage change, from filing to judgment.
+            Follow a matter without pledging and track it here, from filing to judgment.
           </p>
         ) : (
           <ul className="follow-list">

@@ -9,8 +9,14 @@ describe('BackForm', () => {
     vi.restoreAllMocks()
   })
 
+  it('shows the opens-soon panel instead of the form when payments are disabled', () => {
+    render(<BackForm campaignId="c1" mode="disabled" />)
+    expect(screen.getByText(/pledging opens soon/i)).toBeInTheDocument()
+    expect(screen.queryByLabelText(/amount/i)).not.toBeInTheDocument()
+  })
+
   it('rejects an empty or non-positive amount', async () => {
-    render(<BackForm campaignId="c1" />)
+    render(<BackForm campaignId="c1" mode="stub" />)
     await userEvent.click(screen.getByRole('button', { name: /back/i }))
     expect(await screen.findByRole('alert')).toHaveTextContent(/positive amount/i)
 
@@ -28,7 +34,7 @@ describe('BackForm', () => {
       .mockResolvedValueOnce(new Response(JSON.stringify({ ok: true, status: 'CAPTURED' }), { status: 201 }))
     vi.stubGlobal('fetch', fetchMock)
 
-    render(<BackForm campaignId="c1" />)
+    render(<BackForm campaignId="c1" mode="stub" />)
     await userEvent.type(screen.getByLabelText(/amount/i), '100')
     await userEvent.click(screen.getByRole('button', { name: /back/i }))
 
@@ -60,7 +66,7 @@ describe('BackForm', () => {
 
   it('shows an error message when the request fails', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(null, { status: 500 })))
-    render(<BackForm campaignId="c1" />)
+    render(<BackForm campaignId="c1" mode="stub" />)
     await userEvent.type(screen.getByLabelText(/amount/i), '50')
     await userEvent.click(screen.getByRole('button', { name: /back/i }))
     expect(await screen.findByRole('alert')).toHaveTextContent(/something went wrong/i)
