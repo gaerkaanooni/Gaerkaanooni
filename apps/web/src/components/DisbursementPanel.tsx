@@ -69,6 +69,13 @@ export default function DisbursementPanel({
       const body = await res.json()
       if (!res.ok) throw new Error(body.error ?? 'Settlement failed')
       setSettlement(JSON.stringify(body))
+      const failed = Number(body.refundFailures ?? 0)
+      const errored = Array.isArray(body.errors) ? body.errors.length : 0
+      if (failed > 0 || errored > 0) {
+        setError(
+          `Settlement ran, but ${failed} refund(s) failed and ${errored} case(s) had errors. Failed refunds will be retried on the next run. Check the audit log.`,
+        )
+      }
       router.refresh()
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Settlement failed')

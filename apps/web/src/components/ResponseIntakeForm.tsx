@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { CheckField, ErrorSummary, Field, focusFirstError, type FieldErrors } from './FormField'
 
 function HelplineLines() {
@@ -27,6 +27,10 @@ export default function ResponseIntakeForm() {
   })
   const [status, setStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle')
   const [errors, setErrors] = useState<FieldErrors>({})
+  const successRef = useRef<HTMLHeadingElement>(null)
+  useEffect(() => {
+    if (status === 'success') successRef.current?.focus()
+  }, [status])
   const [serverError, setServerError] = useState('')
   const [gaveContact, setGaveContact] = useState(false)
 
@@ -59,7 +63,7 @@ export default function ResponseIntakeForm() {
           isAnonymous: form.isAnonymous,
         }),
       })
-      const body = await res.json()
+      const body = await res.json().catch(() => ({}))
       if (!res.ok) throw new Error(body.error ?? 'Submission failed')
       setGaveContact(form.contact.trim().length > 0)
       setStatus('success')
@@ -73,7 +77,7 @@ export default function ResponseIntakeForm() {
     return (
       <div className="about-teaser reveal" aria-live="polite">
         <p className="kicker">Received</p>
-        <h2>Your request is on the response desk</h2>
+        <h2 ref={successRef} tabIndex={-1}>Your request is on the response desk</h2>
         <p>
           A volunteer lawyer checks every urgent request before any lawyer or money is sent. We cannot promise to
           take every matter.

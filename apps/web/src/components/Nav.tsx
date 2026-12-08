@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Logo from '@/components/Logo'
 
 export default function Nav({
@@ -17,17 +17,33 @@ export default function Nav({
 }) {
   const [open, setOpen] = useState(false)
   const pathname = usePathname()
+  const toggleRef = useRef<HTMLButtonElement>(null)
+
+  useEffect(() => {
+    if (!open) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setOpen(false)
+        toggleRef.current?.focus()
+      }
+    }
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  }, [open])
   const cur = (href: string) => (pathname === href ? ('page' as const) : undefined)
 
   async function handleSignOut() {
-    if (kind === 'staff') {
-      await fetch('/api/staff/logout', { method: 'POST' })
-    } else {
-      await fetch('/api/public-auth/logout', { method: 'POST' })
+    try {
+      if (kind === 'staff') {
+        await fetch('/api/staff/logout', { method: 'POST' })
+      } else {
+        await fetch('/api/public-auth/logout', { method: 'POST' })
+      }
+    } finally {
+      // Hard navigation: guarantees the cleared session is reflected even when
+      // the tab holds stale client chunks after a redeploy.
+      window.location.assign('/')
     }
-    // Hard navigation: guarantees the cleared session is reflected even when
-    // the tab holds stale client chunks after a redeploy.
-    window.location.assign('/')
   }
 
   return (
@@ -49,8 +65,10 @@ export default function Nav({
       <button
         type="button"
         className={`nav-toggle${open ? ' open' : ''}`}
+        ref={toggleRef}
         aria-expanded={open}
-        aria-label={open ? 'Close menu' : 'Open menu'}
+        aria-controls="nav-links"
+        aria-label="Menu"
         onClick={() => setOpen((v) => !v)}
       >
         <span className="bar" />
@@ -58,6 +76,7 @@ export default function Nav({
         <span className="bar" />
       </button>
       <span
+        id="nav-links"
         className={`links${open ? ' open' : ''}`}
         onClick={(e) => {
           const t = e.target as HTMLElement

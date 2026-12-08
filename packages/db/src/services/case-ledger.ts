@@ -45,7 +45,14 @@ export async function getCaseLedger(db: PrismaClient, caseId: string): Promise<C
       orderBy: { createdAt: 'asc' },
       select: { id: true, category: true, amountPaise: true, note: true, createdAt: true },
     }),
-    db.backer.count({ where: { caseId, kind: 'BACKER' } }),
+    // Backer and Contribution share no FK (Backer.userId = Contribution.backerId), so count
+    // distinct payers from contributions: people who actually paid, not everyone who opened a checkout.
+    db.contribution
+      .groupBy({
+        by: ['backerId'],
+        where: { caseId: caseId, backerId: { not: null }, status: { in: ['CAPTURED', 'REFUND_PENDING', 'REFUNDED'] } },
+      })
+      .then((rows) => rows.length),
   ])
 
   const netRaisedPaise = captured._sum.netToCasePaise ?? 0

@@ -155,9 +155,10 @@ test('a visitor can bring a matter through the UI and check its progress', async
   const steps = page.locator('ol.track-steps > li')
   await expect(steps).toHaveCount(4)
   for (const label of ['Received', 'A lawyer is reviewing it', 'Accepted', 'Listed for funding']) {
-    await expect(steps.getByRole('heading', { name: label, exact: true })).toBeVisible()
+    // Each heading also carries a screen-reader status word (Done, Now, Not yet).
+    await expect(steps.getByRole('heading', { name: new RegExp(`^${label}`) })).toBeVisible()
   }
-  await expect(steps.filter({ has: page.getByRole('heading', { name: 'Received', exact: true }) })).toHaveClass(/\bcurrent\b/)
+  await expect(steps.filter({ has: page.getByRole('heading', { name: /^Received/ }) })).toHaveClass(/\bcurrent\b/)
   await expect(page.locator('ol.track-steps > li.current')).toHaveCount(1)
   await expect(page.locator('ol.track-steps > li.reached')).toHaveCount(1)
 })

@@ -9,9 +9,11 @@ import {
   finalizeFundedCampaign,
   followCase,
   markExpired,
+  markRefundFailed,
   refundContribution,
   refundExpiredCampaign,
 } from '../src/services/contributions'
+import { getPublicCampaign } from '../src/services/queries'
 import { stubRefundGateway, type RefundGateway } from '../src/services/gateway'
 
 let db: PrismaClient
@@ -233,7 +235,16 @@ describe('markExpired', () => {
     await captureContribution(db, { contributionId: contrib.id, gatewayFeePaise: 0 })
     await passDeadline(c.id)
 
-    await expect(markExpired(db, { caseId: c.id, actorId: 'system' })).rejects.toThrow(DomainError)
+    const after = await markExpired(db, { caseId: c.id, actorId: 'system' })
+    expect(after.stage).toBe('FUNDED')
+    expect(await db.auditLog.count({ where: { action: 'case.expired' } })).toBe(0)
+  })
+
+  it('returns the case unchanged when it has become FUNDED before the lock is taken', async () => {
+    const c = await liveCampaign(500_000, PAST)
+    await db.case.update({ where: { id: c.id }, data: { stage: 'FUNDED' } })
+    const after = await markExpired(db, { caseId: c.id, actorId: 'system' })
+    expect(after.stage).toBe('FUNDED')
   })
 })
 
@@ -410,5 +421,59 @@ describe('finalizeFundedCampaign', () => {
 
     await expect(finalizeFundedCampaign(db, { caseId: future.id, actorId: 'i' })).rejects.toThrow(DomainError)
     await expect(finalizeFundedCampaign(db, { caseId: pending.id, actorId: 'i' })).rejects.toThrow(DomainError)
+  })
+})
+
+describe('late capture and refund races', () => {
+  it.each(['EXPIRED', 'CLOSED'] as const)('captures a payment landing on a %s case without changing its stage', async (stage) => {
+    const c = await liveCampaign(500_000)
+    const contrib = await backCase(db, { caseId: c.id, backerId: 'u', grossAmountPaise: 600_000, gatewayFeePaise: 0 })
+    await db.case.update({ where: { id: c.id }, data: { stage } })
+    await captureContribution(db, { contributionId: contrib.id, gatewayFeePaise: 0 })
+
+    expect((await db.contribution.findUniqueOrThrow({ where: { id: contrib.id } })).status).toBe('CAPTURED')
+    expect((await db.case.findUniqueOrThrow({ where: { id: c.id } })).stage).toBe(stage)
+    expect(await db.ledgerEntry.count({ where: { caseId: c.id, type: 'CONTRIBUTION' } })).toBe(1)
+    expect(await db.auditLog.count({ where: { action: 'contribution.captured-late', caseId: c.id } })).toBe(1)
+    expect(await db.auditLog.count({ where: { action: 'case.funded' } })).toBe(0)
+  })
+
+  it('produces exactly one REFUND ledger row for two concurrent refunds', async () => {
+    const c = await liveCampaign()
+    const contrib = await backCase(db, { caseId: c.id, backerId: 'u', grossAmountPaise: 20_000, gatewayFeePaise: 0 })
+    await captureContribution(db, { contributionId: contrib.id, gatewayFeePaise: 500 })
+    const args = { contributionId: contrib.id, actorId: 'a', reason: 'r', gateway: stubRefundGateway }
+    await Promise.all([refundContribution(db, args), refundContribution(db, args)])
+    expect(await db.ledgerEntry.count({ where: { caseId: c.id, type: 'REFUND' } })).toBe(1)
+    expect(await db.ledgerEntry.count({ where: { caseId: c.id, type: 'FEE' } })).toBe(1)
+  })
+
+  it('markRefundFailed puts a REFUNDED contribution back to REFUND_PENDING', async () => {
+    const c = await liveCampaign()
+    const contrib = await backCase(db, { caseId: c.id, backerId: 'u', grossAmountPaise: 20_000, gatewayFeePaise: 0 })
+    await captureContribution(db, { contributionId: contrib.id, gatewayFeePaise: 0, razorpayPaymentId: 'pay_rf' })
+    await refundContribution(db, { contributionId: contrib.id, actorId: 'a', reason: 'r', gateway: stubRefundGateway })
+
+    const res = await markRefundFailed(db, { razorpayPaymentId: 'pay_rf', reason: 'Gateway reports the refund as failed' })
+    expect(res.reverted).toBe(true)
+    const row = await db.contribution.findUniqueOrThrow({ where: { id: contrib.id } })
+    expect(row.status).toBe('REFUND_PENDING')
+    expect(row.refundedAt).toBeNull()
+    expect(row.razorpayRefundId).toBeNull()
+    expect(await db.auditLog.count({ where: { action: 'refund.failed-at-gateway' } })).toBe(1)
+    expect((await markRefundFailed(db, { razorpayPaymentId: 'pay_rf', reason: 'again' })).reverted).toBe(false)
+  })
+})
+
+describe('public backer count', () => {
+  it('ignores a backer who only opened a checkout', async () => {
+    const c = await liveCampaign()
+    await backCase(db, { caseId: c.id, backerId: 'pending_only', grossAmountPaise: 10_000, gatewayFeePaise: 0 })
+    const paid = await backCase(db, { caseId: c.id, backerId: 'payer', grossAmountPaise: 10_000, gatewayFeePaise: 0 })
+    await captureContribution(db, { contributionId: paid.id, gatewayFeePaise: 0 })
+
+    const view = await getPublicCampaign(db, c.id)
+    expect(view?.backerCount).toBe(1)
+    expect(view?.supporterCount).toBe(2)
   })
 })

@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { track } from '@/lib/analytics'
 import { CATEGORY_LABELS, PLAIN_CATEGORY_ORDER } from '@/lib/categoryLabels'
 import { CheckField, ErrorSummary, Field, RadioGroup, focusFirstError, type FieldErrors } from './FormField'
@@ -65,6 +65,10 @@ export default function IntakeForm({
   // The reference number returned for a matter or referral: the person's only key
   // to follow progress without an account.
   const [trackingCode, setTrackingCode] = useState<string | null>(null)
+  const successRef = useRef<HTMLHeadingElement>(null)
+  useEffect(() => {
+    if (status === 'success') successRef.current?.focus()
+  }, [status])
 
   function set<K extends keyof typeof form>(key: K, value: (typeof form)[K]) {
     setForm((f) => ({ ...f, [key]: value }))
@@ -107,7 +111,7 @@ export default function IntakeForm({
             referrerContact: form.referrerContact.trim() || null,
           }),
         })
-        const body = await res.json()
+        const body = await res.json().catch(() => ({}))
         if (!res.ok) throw new Error(body.error ?? 'Submission failed')
         if (typeof body.trackingCode === 'string') setTrackingCode(body.trackingCode)
         void track({ name: 'referral_submitted', props: { category: form.category } })
@@ -129,7 +133,7 @@ export default function IntakeForm({
           isAnonymous: form.isAnonymous,
         }),
       })
-      const body = await res.json()
+      const body = await res.json().catch(() => ({}))
       if (!res.ok) throw new Error(body.error ?? 'Submission failed')
       if (typeof body.trackingCode === 'string') setTrackingCode(body.trackingCode)
       void track({ name: 'submit_case', props: { category: form.category, track: 'CAMPAIGN' } })
@@ -156,7 +160,7 @@ export default function IntakeForm({
       return (
         <div className="about-teaser reveal">
           <p className="kicker">Thank you</p>
-          <h2>We have received your referral</h2>
+          <h2 ref={successRef} tabIndex={-1}>We have received your referral</h2>
           <p>
             A volunteer lawyer will read it. If there is a safe way to reach the person, we will use it only with
             their agreement.
@@ -193,10 +197,11 @@ export default function IntakeForm({
     return (
       <div className="about-teaser reveal" aria-live="polite">
         <p className="kicker">Received</p>
-        <h2>Your matter is with our lawyers</h2>
+        <h2 ref={successRef} tabIndex={-1}>Your matter is with our lawyers</h2>
         {trackingCode && (
           <>
-            <p className="reference-number" aria-label={`Reference number ${trackingCode}`}>
+            <span className="sr-only">Your reference number: </span>
+            <p className="reference-number">
               {trackingCode}
             </p>
             <button type="button" className="ghost" onClick={copyCode}>

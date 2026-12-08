@@ -1,12 +1,14 @@
 import type { PrismaClient } from '@prisma/client'
 import { isThresholdMet } from '@pil/domain'
 import type { RefundGateway } from './gateway'
-import { finalizeFundedCampaign, markExpired, refundExpiredCampaign } from './contributions'
+import { finalizeFundedCampaign, markExpired, refundContribution, refundExpiredCampaign } from './contributions'
 
 export interface SettlementSummary {
   expired: string[]
   refundedContributions: number
   refundFailures: number
+  /** Contributions refunded because their payment landed after the campaign ended. */
+  lateRefunds: number
   finalized: string[]
   errors: { caseId: string; message: string }[]
 }
@@ -26,6 +28,7 @@ export async function runDeadlineSettlement(
     expired: [],
     refundedContributions: 0,
     refundFailures: 0,
+    lateRefunds: 0,
     finalized: [],
     errors: [],
   }
@@ -43,7 +46,9 @@ export async function runDeadlineSettlement(
     orderBy: { deadlineAt: 'asc' },
   })
 
+  const handled = new Set<string>()
   for (const c of cases) {
+    handled.add(c.id)
     try {
       const agg = await db.contribution.aggregate({
         where: { caseId: c.id, status: 'CAPTURED' },
@@ -55,7 +60,9 @@ export async function runDeadlineSettlement(
       if (c.stage === 'LIVE' || c.stage === 'EXPIRED') {
         if (c.stage === 'LIVE') {
           if (met) continue
-          await markExpired(db, { caseId: c.id, actorId: input.actorId })
+          const after = await markExpired(db, { caseId: c.id, actorId: input.actorId })
+          // A capture may have funded the case first; leave it for the next run.
+          if (after.stage !== 'EXPIRED') continue
           summary.expired.push(c.id)
         }
         const res = await refundExpiredCampaign(db, {
@@ -68,6 +75,51 @@ export async function runDeadlineSettlement(
       } else if (met) {
         await finalizeFundedCampaign(db, { caseId: c.id, actorId: input.actorId })
         summary.finalized.push(c.id)
+      }
+    } catch (err) {
+      summary.errors.push({ caseId: c.id, message: err instanceof Error ? err.message : String(err) })
+    }
+  }
+
+  // Late sweep: payments that landed after a campaign already expired or closed.
+  const lateCases = await db.case.findMany({
+    where: {
+      entryType: 'FUNDED',
+      stage: { in: ['EXPIRED', 'CLOSED'] },
+      finalizedAt: null,
+      ...(input.caseId ? { id: input.caseId } : {}),
+      contributions: { some: { status: { in: ['CAPTURED', 'REFUND_PENDING'] } } },
+    },
+    orderBy: { deadlineAt: 'asc' },
+  })
+  for (const c of lateCases) {
+    if (handled.has(c.id)) continue
+    try {
+      if (c.stage === 'EXPIRED') {
+        const res = await refundExpiredCampaign(db, { caseId: c.id, actorId: input.actorId, gateway: input.gateway })
+        summary.lateRefunds += res.refunded
+        summary.refundFailures += res.failed
+        continue
+      }
+      const pending = await db.contribution.findMany({
+        where: { caseId: c.id, status: { in: ['CAPTURED', 'REFUND_PENDING'] } },
+        orderBy: { createdAt: 'asc' },
+      })
+      for (const contrib of pending) {
+        try {
+          const res = await refundContribution(db, {
+            contributionId: contrib.id,
+            actorId: input.actorId,
+            reason: 'Payment landed after the campaign ended',
+            gateway: input.gateway,
+          })
+          if (!res.alreadyRefunded) summary.lateRefunds += 1
+        } catch (err) {
+          summary.refundFailures += 1
+          console.error(
+            `Late refund failed for contribution ${contrib.id}: ${err instanceof Error ? err.message : String(err)}`,
+          )
+        }
       }
     } catch (err) {
       summary.errors.push({ caseId: c.id, message: err instanceof Error ? err.message : String(err) })

@@ -32,7 +32,7 @@ export default function ChangePasswordForm() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ currentPassword: current, newPassword: next }),
       })
-      const body = await res.json()
+      const body = await res.json().catch(() => ({}))
       if (!res.ok) throw new Error(body.error ?? 'Could not change the password')
       setCurrent('')
       setNext('')

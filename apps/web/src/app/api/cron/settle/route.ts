@@ -13,5 +13,11 @@ export async function GET(request: Request) {
     return NextResponse.json({ skipped: true })
   }
   const summary = await runDeadlineSettlement(prisma, { actorId: 'system', gateway: refundGateway() })
+  if (summary.refundFailures > 0 || summary.errors.length > 0) {
+    console.error(
+      `settlement run failed: ${summary.refundFailures} refund failure(s), ${summary.errors.length} case error(s)`,
+    )
+    return NextResponse.json(summary, { status: 500 })
+  }
   return NextResponse.json(summary)
 }

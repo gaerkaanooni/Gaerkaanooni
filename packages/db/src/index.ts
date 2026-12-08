@@ -50,6 +50,7 @@ export {
   markExpired,
   refundContribution,
   refundExpiredCampaign,
+  markRefundFailed,
   type BackCaseInput,
   type CaptureContributionInput,
 } from './services/contributions'

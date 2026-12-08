@@ -11,12 +11,12 @@ test.describe('navigation responsiveness', () => {
     await page.goto('/', { waitUntil: 'networkidle' })
 
     const nav = primaryNav(page)
-    const toggle = page.getByRole('button', { name: /open menu/i })
+    const toggle = page.getByRole('button', { name: 'Menu', exact: true })
     await expect(toggle).toBeVisible()
     await expect(nav.getByRole('link', { name: /get help/i })).not.toBeVisible()
 
     await toggle.click()
-    await expect(page.getByRole('button', { name: /close menu/i })).toBeVisible()
+    await expect(toggle).toHaveAttribute('aria-expanded', 'true')
     await expect(nav.getByRole('link', { name: /get help/i })).toBeVisible()
     await expect(nav.getByRole('link', { name: /volunteer/i })).toBeVisible()
     await expect(nav.getByRole('link', { name: /urgent help/i })).toBeVisible()
@@ -24,7 +24,7 @@ test.describe('navigation responsiveness', () => {
 
     await nav.getByRole('link', { name: /about/i }).click()
     await expect(page).toHaveURL(/\/about/)
-    await expect(page.getByRole('button', { name: /open menu/i })).toBeVisible()
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false')
   })
 
   test('desktop shows the inline links with dot separators', async ({ page }) => {
@@ -32,7 +32,7 @@ test.describe('navigation responsiveness', () => {
     await page.goto('/', { waitUntil: 'networkidle' })
 
     const nav = primaryNav(page)
-    await expect(page.getByRole('button', { name: /open menu/i })).not.toBeVisible()
+    await expect(page.getByRole('button', { name: 'Menu', exact: true })).not.toBeVisible()
     const submit = nav.getByRole('link', { name: /get help/i })
     const volunteer = nav.getByRole('link', { name: /volunteer/i })
     await expect(submit).toBeVisible()

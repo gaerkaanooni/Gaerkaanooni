@@ -81,7 +81,7 @@ export default function ScreenPublishPanel({
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify(payload),
       })
-      const body = await res.json()
+      const body = await res.json().catch(() => ({}))
       if (!res.ok) throw new Error(body.error ?? fallback)
       router.refresh()
     } catch (err) {

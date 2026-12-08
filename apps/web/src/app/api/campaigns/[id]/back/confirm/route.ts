@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { captureContribution, prisma } from '@pil/db'
 import { DomainError } from '@pil/domain'
+import { guardRateLimit } from '@/lib/rateLimit'
 import { capturePayment, fetchPayment, paymentsMode, verifyPaymentSignature } from '@/lib/payments'
 
 type RouteContext = { params: Promise<{ id: string }> }
@@ -11,6 +12,9 @@ export async function POST(request: Request, { params }: RouteContext) {
     if (mode === 'disabled') {
       return NextResponse.json({ error: 'Pledging is not open yet.' }, { status: 503 })
     }
+    const limited = guardRateLimit({ request, discriminator: 'backconfirm', limit: 20, windowMs: 60_000 })
+    if (limited) return limited
+
     const { id } = await params
     const body = await request.json()
     const contributionId: string = body.contributionId

@@ -2,7 +2,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import type { PrismaClient } from '@prisma/client'
 import { getTestDb, resetDb } from '@pil/testkit'
 import { publishCampaign, screenCase, submitCampaign } from '../src/services/case-flows'
-import { backCase, captureContribution } from '../src/services/contributions'
+import { backCase, captureContribution, markRefundFailed } from '../src/services/contributions'
 import { stubRefundGateway, type RefundGateway } from '../src/services/gateway'
 import { runDeadlineSettlement } from '../src/services/settlement'
 
@@ -133,5 +133,32 @@ describe('runDeadlineSettlement', () => {
     await passDeadline(c.id)
     const summary = await runDeadlineSettlement(db, { actorId: 'system', gateway: stubRefundGateway })
     expect(summary.finalized).toEqual([c.id])
+  })
+})
+
+describe('runDeadlineSettlement late sweep', () => {
+  it.each(['EXPIRED', 'CLOSED'] as const)('refunds a payment that landed on a %s case', async (stage) => {
+    const c = await campaign(500_000, FUTURE)
+    const contrib = await pledge(c.id, 10_000, 'pay_late')
+    await db.case.update({ where: { id: c.id }, data: { stage, deadlineAt: PAST } })
+
+    const summary = await runDeadlineSettlement(db, { actorId: 'system', gateway: stubRefundGateway })
+    // EXPIRED cases are refunded by the main pass; CLOSED ones by the late sweep.
+    expect(summary.lateRefunds + summary.refundedContributions).toBe(1)
+    expect((await db.contribution.findUniqueOrThrow({ where: { id: contrib.id } })).status).toBe('REFUNDED')
+    expect(await db.ledgerEntry.count({ where: { caseId: c.id, type: 'REFUND' } })).toBe(1)
+  })
+
+  it('retries a refund the gateway reported as failed', async () => {
+    const c = await campaign(500_000, FUTURE)
+    const contrib = await pledge(c.id, 10_000, 'pay_x')
+    await db.case.update({ where: { id: c.id }, data: { deadlineAt: PAST } })
+    await runDeadlineSettlement(db, { actorId: 'system', gateway: stubRefundGateway })
+    expect((await db.contribution.findUniqueOrThrow({ where: { id: contrib.id } })).status).toBe('REFUNDED')
+
+    await markRefundFailed(db, { razorpayPaymentId: 'pay_x', reason: 'failed' })
+    const summary = await runDeadlineSettlement(db, { actorId: 'system', gateway: stubRefundGateway })
+    expect(summary.lateRefunds + summary.refundedContributions).toBe(1)
+    expect((await db.contribution.findUniqueOrThrow({ where: { id: contrib.id } })).status).toBe('REFUNDED')
   })
 })

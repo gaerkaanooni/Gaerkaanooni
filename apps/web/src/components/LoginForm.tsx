@@ -23,7 +23,7 @@ export default function LoginForm() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email, password }),
       })
-      const body = await res.json()
+      const body = await res.json().catch(() => ({}))
       if (!res.ok) throw new Error(body.error ?? 'Invalid email or password')
       void track({ name: 'login_complete', props: { provider: 'password' } })
       // Hard navigation on purpose: a fresh document load can never be stranded

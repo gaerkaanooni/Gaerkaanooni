@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { track } from '@/lib/analytics'
 
 interface RazorpayCheckout {
@@ -15,7 +15,7 @@ interface RazorpayResponse {
 
 const METHODS = ['UPI', 'Card', 'Netbanking'] as const
 type Method = (typeof METHODS)[number]
-type Step = 'amount' | 'checkout' | 'processing' | 'done' | 'error'
+type Step = 'amount' | 'checkout' | 'processing' | 'done' | 'error' | 'unconfirmed'
 
 const PLATFORM_FEE_PERCENT = 5
 const QUICK_AMOUNTS = [100, 250, 500, 1000, 2500] as const
@@ -50,6 +50,7 @@ export default function BackForm({
   const [grossPaise, setGrossPaise] = useState(0)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  const [paying, setPaying] = useState(false)
 
   const feePaise = Math.floor((grossPaise * PLATFORM_FEE_PERCENT) / 100)
   const netPaise = grossPaise - feePaise
@@ -84,7 +85,7 @@ export default function BackForm({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ grossAmountPaise: Math.round(rupees * 100), gatewayFeePaise: 0 }),
       })
-      const body = await res.json()
+      const body = await res.json().catch(() => ({}))
       if (!res.ok) throw new Error(body.error ?? 'Backing failed')
 
       setContributionId(body.id)
@@ -104,15 +105,31 @@ export default function BackForm({
         currency: body.currency ?? 'INR',
         name: 'Gaerkaanooni',
         order_id: body.razorpayOrderId,
+        // This callback runs after `submit` has returned, so it needs its own
+        // error handling: by now the person has been charged.
         handler: async (response: RazorpayResponse) => {
-          await confirmPayment(body.id, {
-            paymentId: response.razorpay_payment_id,
-            signature: response.razorpay_signature,
-          })
-          setStep('done')
+          try {
+            await confirmPayment(body.id, {
+              paymentId: response.razorpay_payment_id,
+              signature: response.razorpay_signature,
+            })
+            setStep('done')
+          } catch {
+            setStep('unconfirmed')
+          } finally {
+            setPaying(false)
+          }
         },
-        modal: { ondismiss: () => setStep('amount') },
+        modal: {
+          ondismiss: () => {
+            setPaying(false)
+            setStep('amount')
+          },
+        },
       })
+      // The form stays locked while the payment window is open, so a second
+      // order cannot be opened behind it.
+      setPaying(true)
       rzp.open()
     } catch {
       setError('Something went wrong. Please try again.')
@@ -135,6 +152,13 @@ export default function BackForm({
       setStep('error')
     }
   }
+
+  const checkoutRef = useRef<HTMLParagraphElement>(null)
+  const doneRef = useRef<HTMLParagraphElement>(null)
+  useEffect(() => {
+    if (step === 'checkout') checkoutRef.current?.focus()
+    if (step === 'done') doneRef.current?.focus()
+  }, [step])
 
   const reset = () => {
     setStep('amount')
@@ -159,7 +183,9 @@ export default function BackForm({
   if (step === 'checkout') {
     return (
       <div className="checkout">
-        <p className="checkout-title">Confirm your payment</p>
+        <p className="checkout-title" ref={checkoutRef} tabIndex={-1}>
+          Confirm your payment
+        </p>
         <div className="checkout-summary">
           <div className="checkout-row">
             <span>Pledge</span>
@@ -175,8 +201,9 @@ export default function BackForm({
           </div>
         </div>
 
-        <p className="checkout-label">Pay with</p>
-        <div className="methods">
+        <fieldset className="methods-set">
+          <legend className="checkout-label">Pay with</legend>
+          <div className="methods">
           {METHODS.map((m) => (
             <label key={m} className={`method ${method === m ? 'selected' : ''}`}>
               <input
@@ -189,7 +216,8 @@ export default function BackForm({
               <span>{m}</span>
             </label>
           ))}
-        </div>
+          </div>
+        </fieldset>
 
         <p className="sandbox-note">Sandbox checkout. No real money moves.</p>
         <div className="checkout-actions">
@@ -205,6 +233,19 @@ export default function BackForm({
             {error}
           </p>
         )}
+      </div>
+    )
+  }
+
+  if (step === 'unconfirmed') {
+    return (
+      <div className="checkout" role="alert">
+        <p className="checkout-title">Payment received, confirmation pending</p>
+        <p>
+          Your payment went through, but we could not confirm it on this page. Do not pay again. It is recorded
+          automatically within a few minutes and will then show in the totals here.
+        </p>
+        {contributionId && <p className="muted">Pledge reference: {contributionId}</p>}
       </div>
     )
   }
@@ -227,7 +268,9 @@ export default function BackForm({
         <p className="done-check" aria-hidden="true">
           ✓
         </p>
-        <p>Thank you. Your pledge is recorded.</p>
+        <p ref={doneRef} tabIndex={-1}>
+          Thank you. Your pledge is recorded.
+        </p>
         <div className="receipt">
           <div className="receipt-row">
             <span>Reference</span>
@@ -237,10 +280,12 @@ export default function BackForm({
             <span>Amount</span>
             <strong>{inr(grossPaise)}</strong>
           </div>
-          <div className="receipt-row">
-            <span>Paid via</span>
-            <strong>{method}</strong>
-          </div>
+          {mode === 'stub' && (
+            <div className="receipt-row">
+              <span>Paid via</span>
+              <strong>{method}</strong>
+            </div>
+          )}
           <div className="receipt-row">
             <span>Reaches the matter</span>
             <strong>{inr(netPaise)}</strong>
@@ -268,14 +313,15 @@ export default function BackForm({
             type="button"
             key={amt}
             className={`quick-amount ${Number(amount) === amt ? 'selected' : ''}`}
+            aria-pressed={Number(amount) === amt}
             onClick={() => setAmount(String(amt))}
-            disabled={busy}
+            disabled={busy || paying}
           >
             ₹{amt.toLocaleString('en-IN')}
           </button>
         ))}
       </div>
-      <p className="split-line" aria-live="polite">
+      <p className="split-line" id="split-line">
         {chosenPaise > 0
           ? `${inr(chosenPaise - chosenFee)} reaches the matter. ${inr(chosenFee)} covers the platform and payment processing.`
           : ''}
@@ -288,11 +334,12 @@ export default function BackForm({
         step="1"
         value={amount}
         onChange={(e) => setAmount(e.target.value)}
-        disabled={busy}
+        disabled={busy || paying}
+        aria-describedby="split-line"
         placeholder="Your amount, in rupees"
       />
       {mode === 'stub' && <p className="sandbox-note">Sandbox mode: no real money moves.</p>}
-      <button type="submit" disabled={busy}>
+      <button type="submit" disabled={busy || paying}>
         {busy ? 'Contacting…' : chosenPaise > 0 ? `Pledge ${inr(chosenPaise)}` : 'Choose an amount'}
       </button>
       <p className="back-reassure">

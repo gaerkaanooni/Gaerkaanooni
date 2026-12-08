@@ -108,3 +108,24 @@ describe('paymentsMode', () => {
     expect(paymentsMode()).toBe('disabled')
   })
 })
+
+describe('refundGateway in sandbox mode', () => {
+  it('refuses a pledge that carries a live gateway payment id, and refunds one that does not', async () => {
+    const { refundGateway } = await import('./payments')
+    const saved = { ...process.env }
+    delete process.env.RAZORPAY_KEY_ID
+    delete process.env.RAZORPAY_KEY_SECRET
+    delete process.env.PAYMENTS_COMING_SOON
+    try {
+      const gateway = refundGateway()
+      await expect(gateway.refund({ paymentId: 'pay_Live123', amountPaise: 1000, contributionId: 'c1' })).rejects.toThrow(
+        'cannot be refunded in sandbox mode',
+      )
+      await expect(gateway.refund({ paymentId: '', amountPaise: 1000, contributionId: 'c1' })).resolves.toEqual({
+        refundId: 'rfnd_stub_c1',
+      })
+    } finally {
+      process.env = saved
+    }
+  })
+})

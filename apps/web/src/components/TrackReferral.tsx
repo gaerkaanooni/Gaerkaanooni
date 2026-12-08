@@ -89,12 +89,22 @@ export default function TrackReferral({ initialCode, autoCheck = false }: { init
 
   // Arriving from "Check progress" with ?code= looks the number up straight away,
   // so the person is not asked to press a second button.
+  const inputRef = useRef<HTMLInputElement>(null)
+  const outcomeRef = useRef<HTMLDivElement>(null)
   const autoChecked = useRef(false)
   useEffect(() => {
     if (!autoCheck || autoChecked.current || !initialCode || initialCode.trim().length < 12) return
     autoChecked.current = true
     void lookup(initialCode)
   }, [autoCheck, initialCode]) // lookup is stable enough for a one-shot check
+
+  // Move focus to what the check produced: the outcome, or the field to correct.
+  useEffect(() => {
+    if (result) outcomeRef.current?.focus()
+  }, [result])
+  useEffect(() => {
+    if (error) inputRef.current?.focus()
+  }, [error])
 
   function submit(e: FormEvent) {
     e.preventDefault()
@@ -112,7 +122,7 @@ export default function TrackReferral({ initialCode, autoCheck = false }: { init
     setResult(null)
     try {
       const res = await fetch(`/api/referrals/track?code=${encodeURIComponent(value)}`)
-      const body = await res.json()
+      const body = await res.json().catch(() => ({}))
       if (!res.ok) throw new Error(body.error ?? 'Could not check this number')
       const kind = body.kind === 'matter' ? 'matter' : body.found ? 'referral' : 'unknown'
       setResult({
@@ -143,6 +153,7 @@ export default function TrackReferral({ initialCode, autoCheck = false }: { init
         <label htmlFor="referral-code">Your reference number</label>
         <input
           id="referral-code"
+          ref={inputRef}
           name="code"
           value={code}
           onChange={(e) => setCode(e.target.value)}
@@ -150,7 +161,8 @@ export default function TrackReferral({ initialCode, autoCheck = false }: { init
           autoCapitalize="characters"
           autoComplete="off"
           spellCheck={false}
-          aria-describedby="referral-code-hint"
+          aria-invalid={Boolean(error)}
+          aria-describedby={error ? 'referral-code-hint referral-code-error' : 'referral-code-hint'}
         />
         <p id="referral-code-hint" className="muted" style={{ marginTop: 8, fontSize: '0.9rem' }}>
           It looks like GAER-XXXX-XXXX. No account is needed. The number shows progress only, never names or details.
@@ -160,12 +172,12 @@ export default function TrackReferral({ initialCode, autoCheck = false }: { init
         </button>
       </form>
       {error && (
-        <p role="alert" className="gate-error">
+        <p id="referral-code-error" role="alert" className="gate-error">
           {error}
         </p>
       )}
       {result && result.status === 'unknown' && (
-        <div className="track-outcome" aria-live="polite">
+        <div className="track-outcome" aria-live="polite" ref={outcomeRef} tabIndex={-1}>
           <p className="kicker">No match</p>
           <p>
             Nothing is filed under this number. Check each letter and digit, then try again.
@@ -173,7 +185,7 @@ export default function TrackReferral({ initialCode, autoCheck = false }: { init
         </div>
       )}
       {result && notTaken && (
-        <div className="track-outcome" aria-live="polite">
+        <div className="track-outcome" aria-live="polite" ref={outcomeRef} tabIndex={-1}>
           <p className="kicker">Reference number {result.code}</p>
           <p>
             After review, this is not a matter we can take to court. You may still be entitled to free legal aid from
@@ -182,7 +194,7 @@ export default function TrackReferral({ initialCode, autoCheck = false }: { init
         </div>
       )}
       {result && result.kind !== 'unknown' && !notTaken && (
-        <div className="track-outcome" aria-live="polite">
+        <div className="track-outcome" aria-live="polite" ref={outcomeRef} tabIndex={-1}>
           <p className="kicker">
             Reference number {result.code} · sent{' '}
             {result.createdAt ? new Date(result.createdAt).toLocaleDateString('en-IN', { dateStyle: 'medium' }) : ''}
@@ -192,10 +204,20 @@ export default function TrackReferral({ initialCode, autoCheck = false }: { init
               const reached = reachedIndex !== null && i <= reachedIndex
               const current = reachedIndex === i
               return (
-                <li key={s.status} className={`track-step${reached ? ' reached' : ''}${current ? ' current' : ''}`}>
+                <li
+                  key={s.status}
+                  className={`track-step${reached ? ' reached' : ''}${current ? ' current' : ''}`}
+                  aria-current={current ? 'step' : undefined}
+                >
                   <span className="step-no">{s.no}</span>
                   <div>
-                    <h3>{s.title}</h3>
+                    <h3>
+                      {s.title}
+                      <span className="sr-only">
+                        {' '}
+                        {reached && !current ? 'Done' : current ? 'Now' : 'Not yet'}
+                      </span>
+                    </h3>
                     <p>{reached ? s.body : 'Next step: it will show up here when it happens.'}</p>
                   </div>
                 </li>

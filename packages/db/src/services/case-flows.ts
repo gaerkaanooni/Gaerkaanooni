@@ -57,6 +57,8 @@ export const MAX_PUBLIC_TITLE = 90
 export const MAX_PUBLIC_SUMMARY = 200
 export const MIN_GOAL_PAISE = 100_000
 
+const CHANGED_ELSEWHERE = 'This matter was changed by someone else. Reload and try again.'
+
 const AFFECTS: readonly string[] = ['SELF', 'MANY', 'UNSURE']
 
 /** First `max` characters of text, cut at a word boundary, with an ellipsis when shortened. */
@@ -149,35 +151,38 @@ export async function screenCase(db: PrismaClient, input: ScreenCaseInput) {
   const inScreening = transition(entryType, caseRec.stage as never, 'SCREENING')
   const nextStage = transition(entryType, inScreening, outcome)
 
-  await db.case.update({
-    where: { id: input.caseId },
-    data: { stage: nextStage },
-  })
-  await db.screening.upsert({
-    where: { caseId: input.caseId },
-    create: {
+  await db.$transaction(async (tx) => {
+    const moved = await tx.case.updateMany({
+      where: { id: input.caseId, stage: caseRec.stage },
+      data: { stage: nextStage },
+    })
+    if (moved.count === 0) throw new DomainError(CHANGED_ELSEWHERE)
+    await tx.screening.upsert({
+      where: { caseId: input.caseId },
+      create: {
+        caseId: input.caseId,
+        completenessPassed: input.completenessPassed ?? true,
+        duplicateOfCaseId: input.duplicateOfCaseId,
+        isEligible: input.isEligible,
+        reason: input.reason,
+        decidedBy: input.decidedBy,
+        decidedAt: new Date(),
+      },
+      update: {
+        completenessPassed: input.completenessPassed ?? true,
+        duplicateOfCaseId: input.duplicateOfCaseId,
+        isEligible: input.isEligible,
+        reason: input.reason,
+        decidedBy: input.decidedBy,
+        decidedAt: new Date(),
+      },
+    })
+    await writeAudit(tx, {
+      action: 'case.screened',
+      actorId: input.decidedBy,
       caseId: input.caseId,
-      completenessPassed: input.completenessPassed ?? true,
-      duplicateOfCaseId: input.duplicateOfCaseId,
-      isEligible: input.isEligible,
-      reason: input.reason,
-      decidedBy: input.decidedBy,
-      decidedAt: new Date(),
-    },
-    update: {
-      completenessPassed: input.completenessPassed ?? true,
-      duplicateOfCaseId: input.duplicateOfCaseId,
-      isEligible: input.isEligible,
-      reason: input.reason,
-      decidedBy: input.decidedBy,
-      decidedAt: new Date(),
-    },
-  })
-  await writeAudit(db, {
-    action: 'case.screened',
-    actorId: input.decidedBy,
-    caseId: input.caseId,
-    reason: `${input.isEligible ? 'Approved' : 'Rejected'} for public interest litigation: ${input.reason}`,
+      reason: `${input.isEligible ? 'Approved' : 'Rejected'} for public interest litigation: ${input.reason}`,
+    })
   })
 }
 
@@ -233,15 +238,18 @@ export async function publishCampaign(db: PrismaClient, input: PublishCampaignIn
   }
 
   const now = new Date()
-  const updated = await db.case.update({
-    where: { id: input.caseId },
-    data: { ...fields, stage: nextStage, deadlineAt, publishedAt: now, activeSinceAt: now },
+  return db.$transaction(async (tx) => {
+    const moved = await tx.case.updateMany({
+      where: { id: input.caseId, stage: caseRec.stage },
+      data: { ...fields, stage: nextStage, deadlineAt, publishedAt: now, activeSinceAt: now },
+    })
+    if (moved.count === 0) throw new DomainError(CHANGED_ELSEWHERE)
+    await writeAudit(tx, {
+      action: 'case.launched',
+      actorId: input.actorId,
+      caseId: input.caseId,
+      reason: 'Campaign went live with a public funding goal',
+    })
+    return tx.case.findUniqueOrThrow({ where: { id: input.caseId } })
   })
-  await writeAudit(db, {
-    action: 'case.launched',
-    actorId: input.actorId,
-    caseId: input.caseId,
-    reason: 'Campaign went live with a public funding goal',
-  })
-  return updated
 }

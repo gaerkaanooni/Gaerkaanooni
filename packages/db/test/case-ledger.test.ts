@@ -30,7 +30,7 @@ describe('getCaseLedger', () => {
         finalizedAt: new Date(),
       },
     })
-    const mk = (gross: number, status: 'CAPTURED' | 'REFUNDED') =>
+    const mk = (gross: number, status: 'CAPTURED' | 'REFUNDED', backerId?: string) =>
       db.contribution.create({
         data: {
           caseId: c.id,
@@ -38,12 +38,13 @@ describe('getCaseLedger', () => {
           totalFeePaise: gross / 20,
           netToCasePaise: gross - gross / 20,
           status,
+          backerId,
         },
       })
-    await mk(1_000_000, 'CAPTURED')
+    await mk(1_000_000, 'CAPTURED', 'b1')
     await mk(400_000, 'CAPTURED')
     await mk(200_000, 'REFUNDED')
-    await db.backer.create({ data: { caseId: c.id, kind: 'BACKER' } })
+    await db.backer.create({ data: { caseId: c.id, kind: 'BACKER', userId: 'b1' } })
     await db.ledgerEntry.create({ data: { caseId: c.id, type: 'SURPLUS_SWEEP', amountPaise: 50_000 } })
     await recordDisbursement(db, {
       caseId: c.id,
@@ -56,6 +57,7 @@ describe('getCaseLedger', () => {
     })
 
     const ledger = await getCaseLedger(db, c.id)
+    for (const d of ledger!.disbursements) expect(d).not.toHaveProperty('payee')
     expect(ledger).toMatchObject({
       grossRaisedPaise: 1_400_000,
       feesPaise: 70_000,

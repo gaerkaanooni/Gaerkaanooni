@@ -119,9 +119,24 @@ export const razorpayRefundGateway: RefundGateway = {
   },
 }
 
+/**
+ * Sandbox pledges never carry a gateway payment id. One that does was paid
+ * through Razorpay for real, so the sandbox must never mark it refunded: that
+ * would tell a backer their money came back when nothing moved.
+ */
+const guardedStubRefundGateway: RefundGateway = {
+  sandbox: true,
+  async refund(input) {
+    if (input.paymentId) {
+      throw new Error('This pledge was paid through the live gateway and cannot be refunded in sandbox mode')
+    }
+    return stubRefundGateway.refund(input)
+  },
+}
+
 export function refundGateway(): RefundGateway {
   const mode = paymentsMode()
   if (mode === 'live') return razorpayRefundGateway
-  if (mode === 'stub') return stubRefundGateway
+  if (mode === 'stub') return guardedStubRefundGateway
   throw new Error('Payments are disabled; cannot issue refunds')
 }

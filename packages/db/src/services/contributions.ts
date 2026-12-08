@@ -1,5 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
-import { stubRefundGateway, type RefundGateway } from './gateway'
+import type { RefundGateway } from './gateway'
 import {
   computeContributionSplit,
   defaultConfig,
@@ -140,6 +140,20 @@ export async function captureContribution(
       meta: { reportedGatewayFeePaise: input.gatewayFeePaise, recordedGatewayFeePaise: gatewayFee },
     })
 
+    // The money arrived after the campaign ended. Record it, but never revive the campaign;
+    // the settlement sweep refunds it.
+    if (caseRec.stage === 'EXPIRED' || caseRec.stage === 'CLOSED') {
+      await writeAudit(tx, {
+        action: 'contribution.captured-late',
+        actorId: null,
+        caseId: contrib.caseId,
+        amountPaise: contrib.grossAmountPaise,
+        reason: `Payment landed after the campaign ended (${caseRec.stage}); queued for refund`,
+        meta: { contributionId: contrib.id, stage: caseRec.stage },
+      })
+      return { alreadyCaptured: false }
+    }
+
     if (!dispatched && caseRec.stage === 'LIVE') {
       const capturedNet = await capturedNetFor(tx, contrib.caseId)
       if (isThresholdMet(capturedNet, caseRec.goalAmountPaise)) {
@@ -159,29 +173,35 @@ export async function captureContribution(
 }
 
 export async function markExpired(db: PrismaClient, input: { caseId: string; actorId: string }) {
-  const caseRec = await db.case.findUnique({ where: { id: input.caseId } })
-  if (!caseRec) throw new DomainError('Case not found')
-  if (caseRec.stage !== 'LIVE') {
-    throw new DomainError('Only live campaigns can expire')
-  }
-  if (caseRec.deadlineAt && caseRec.deadlineAt.getTime() > Date.now()) {
-    throw new DomainError('Campaign deadline has not yet passed')
-  }
-  const capturedNet = await capturedNetFor(db, input.caseId)
-  if (isThresholdMet(capturedNet, caseRec.goalAmountPaise)) {
-    throw new DomainError('A campaign that met its goal cannot expire')
-  }
+  return db.$transaction(async (tx) => {
+    // Same lock as captureContribution so a capture and an expiry cannot interleave.
+    await tx.$queryRaw`SELECT id FROM "Case" WHERE id = ${input.caseId} FOR UPDATE`
+    const caseRec = await tx.case.findUnique({ where: { id: input.caseId } })
+    if (!caseRec) throw new DomainError('Case not found')
+    // Someone else (a capture that met the goal, another settlement run) moved it first.
+    if (caseRec.stage !== 'LIVE') return caseRec
+    if (caseRec.deadlineAt && caseRec.deadlineAt.getTime() > Date.now()) {
+      throw new DomainError('Campaign deadline has not yet passed')
+    }
+    const capturedNet = await capturedNetFor(tx, input.caseId)
+    if (isThresholdMet(capturedNet, caseRec.goalAmountPaise)) {
+      throw new DomainError('A campaign that met its goal cannot expire')
+    }
 
-  const nextStage = transition('funded', 'LIVE', 'EXPIRED')
-  await db.case.update({ where: { id: input.caseId }, data: { stage: nextStage } })
-  await writeAudit(db, {
-    action: 'case.expired',
-    actorId: input.actorId,
-    caseId: input.caseId,
-    reason: 'Deadline passed with the goal unmet',
+    const nextStage = transition('funded', 'LIVE', 'EXPIRED')
+    const updated = await tx.case.update({ where: { id: input.caseId }, data: { stage: nextStage } })
+    await writeAudit(tx, {
+      action: 'case.expired',
+      actorId: input.actorId,
+      caseId: input.caseId,
+      reason: 'Deadline passed with the goal unmet',
+    })
+    return updated
   })
-  return db.case.findUniqueOrThrow({ where: { id: input.caseId } })
 }
+
+/** Errors refundContribution has already written a refund.failed audit for. */
+const auditedRefundErrors = new WeakSet<object>()
 
 export async function refundContribution(
   db: PrismaClient,
@@ -216,8 +236,8 @@ export async function refundContribution(
         amountPaise: contrib.grossAmountPaise,
         contributionId: contrib.id,
       }))
-    } else if (input.gateway === stubRefundGateway) {
-      ;({ refundId } = await stubRefundGateway.refund({
+    } else if (input.gateway.sandbox) {
+      ;({ refundId } = await input.gateway.refund({
         paymentId: '',
         amountPaise: contrib.grossAmountPaise,
         contributionId: contrib.id,
@@ -235,14 +255,17 @@ export async function refundContribution(
       reason: input.reason,
       meta: { error: message },
     })
+    if (typeof err === 'object' && err !== null) auditedRefundErrors.add(err)
     throw err
   }
 
-  await db.$transaction(async (tx) => {
-    await tx.contribution.update({
-      where: { id: input.contributionId },
+  return db.$transaction(async (tx) => {
+    const done = await tx.contribution.updateMany({
+      where: { id: input.contributionId, status: 'REFUND_PENDING' },
       data: { status: 'REFUNDED', razorpayRefundId: refundId, refundedAt: new Date() },
     })
+    // A concurrent caller already finished this refund; it wrote the ledger rows.
+    if (done.count !== 1) return { alreadyRefunded: true }
     await tx.ledgerEntry.create({
       data: {
         caseId: contrib.caseId,
@@ -275,8 +298,37 @@ export async function refundContribution(
         refundId,
       },
     })
+    return { alreadyRefunded: false }
   })
-  return { alreadyRefunded: false }
+}
+
+export async function markRefundFailed(
+  db: PrismaClient,
+  input: { razorpayRefundId?: string | null; razorpayPaymentId?: string | null; reason: string },
+): Promise<{ reverted: boolean }> {
+  const or = [
+    ...(input.razorpayRefundId ? [{ razorpayRefundId: input.razorpayRefundId }] : []),
+    ...(input.razorpayPaymentId ? [{ razorpayPaymentId: input.razorpayPaymentId }] : []),
+  ]
+  if (or.length === 0) return { reverted: false }
+  const contrib = await db.contribution.findFirst({ where: { OR: or } })
+  if (!contrib) return { reverted: false }
+  return db.$transaction(async (tx) => {
+    const res = await tx.contribution.updateMany({
+      where: { id: contrib.id, status: 'REFUNDED' },
+      data: { status: 'REFUND_PENDING', refundedAt: null, razorpayRefundId: null },
+    })
+    if (res.count !== 1) return { reverted: false }
+    await writeAudit(tx, {
+      action: 'refund.failed-at-gateway',
+      actorId: null,
+      caseId: contrib.caseId,
+      amountPaise: contrib.grossAmountPaise,
+      reason: input.reason,
+      meta: { contributionId: contrib.id, refundId: input.razorpayRefundId ?? null },
+    })
+    return { reverted: true }
+  })
 }
 
 export async function refundExpiredCampaign(
@@ -304,8 +356,21 @@ export async function refundExpiredCampaign(
         gateway: input.gateway,
       })
       refunded += 1
-    } catch {
+    } catch (err) {
       failed += 1
+      const message = err instanceof Error ? err.message : String(err)
+      console.error(`Refund failed for contribution ${contrib.id}: ${message}`)
+      // refundContribution already audits gateway failures; audit the rest here.
+      if (!(typeof err === 'object' && err !== null && auditedRefundErrors.has(err))) {
+        await writeAudit(db, {
+          action: 'refund.failed',
+          actorId: input.actorId,
+          caseId: input.caseId,
+          amountPaise: contrib.grossAmountPaise,
+          reason: 'Bulk refund of an expired campaign failed',
+          meta: { error: message, contributionId: contrib.id },
+        })
+      }
     }
   }
 

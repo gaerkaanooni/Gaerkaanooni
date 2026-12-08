@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import { captureContribution, prisma } from '@pil/db'
+import { captureContribution, markRefundFailed, prisma } from '@pil/db'
 import { DomainError } from '@pil/domain'
 import { verifyWebhookSignature } from '@/lib/payments'
 
@@ -24,7 +24,17 @@ async function processEvent(event: RazorpayWebhook): Promise<void> {
     const orderId = entity?.order_id
     if (!entity || !orderId) return
     const contrib = await prisma.contribution.findFirst({ where: { razorpayOrderId: orderId } })
-    if (!contrib) return
+    if (!contrib) {
+      await prisma.auditLog.create({
+        data: {
+          action: 'payment.unmatched',
+          reason: 'Webhook payment has no matching pledge; nothing captured',
+          amountPaise: entity.amount ?? null,
+          meta: { paymentId: entity.id ?? null, orderId },
+        },
+      })
+      return
+    }
     if (entity.amount !== contrib.grossAmountPaise) {
       await prisma.auditLog.create({
         data: {
@@ -51,6 +61,13 @@ async function processEvent(event: RazorpayWebhook): Promise<void> {
     const contrib = await prisma.contribution.findUnique({ where: { razorpayPaymentId: refund.payment_id } })
     if (!contrib) return
     const processed = event.event === 'refund.processed'
+    if (!processed) {
+      await markRefundFailed(prisma, {
+        razorpayRefundId: refund.id ?? null,
+        razorpayPaymentId: refund.payment_id,
+        reason: 'Gateway reports the refund as failed',
+      })
+    }
     await prisma.auditLog.create({
       data: {
         action: processed ? 'refund.gateway-processed' : 'refund.gateway-failed',
@@ -101,7 +118,15 @@ export async function POST(request: Request) {
     await processEvent(event)
     return NextResponse.json({ ok: true })
   } catch (err) {
-    if (eventId) await prisma.webhookEvent.delete({ where: { id: eventId } }).catch(() => undefined)
+    if (eventId) {
+      try {
+        await prisma.webhookEvent.delete({ where: { id: eventId } })
+      } catch (cleanupErr) {
+        // Without the delete a gateway retry would be treated as a duplicate and skipped.
+        console.error(`Webhook ${eventId} failed and its dedupe row could not be removed`, cleanupErr, err)
+        return NextResponse.json({ error: 'Webhook processing failed' }, { status: 500 })
+      }
+    }
     if (err instanceof DomainError) {
       return NextResponse.json({ error: err.message }, { status: 400 })
     }

@@ -184,7 +184,7 @@ nav .signout {
   flex-direction: column;
   justify-content: center;
   gap: 5px;
-  width: 42px;
+  width: 44px;
   height: 42px;
   padding: 10px;
   border: 1px solid var(--line-strong);
@@ -627,7 +627,7 @@ textarea {
 input:focus,
 select:focus,
 textarea:focus {
-  outline: 2px solid var(--marigold);
+  outline: 2px solid var(--seal);
   outline-offset: 0;
   border-color: var(--ink);
 }
@@ -1210,6 +1210,16 @@ main.narrow .lede {
   text-transform: uppercase;
   color: var(--muted);
   margin: 0 0 8px;
+}
+
+.methods-set {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+.methods-set legend {
+  padding: 0;
 }
 
 .methods {
@@ -1825,6 +1835,10 @@ main.narrow .lede {
 }
 
 /* Accessibly-hidden (visible only to screen readers) */
+[tabindex='-1']:focus {
+  outline: none;
+}
+
 .sr-only {
   position: absolute;
   width: 1px;
@@ -2418,7 +2432,7 @@ main.narrow .lede {
 /* ---- learn + site education ---- */
 
 :focus-visible {
-  outline: 3px solid var(--marigold);
+  outline: 3px solid var(--seal);
   outline-offset: 2px;
 }
 
@@ -3016,6 +3030,9 @@ main.learn .hero {
   }
   body.has-sticky-back {
     padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+  }
+  html {
+    scroll-padding-bottom: 84px;
   }
 }
 @media print {
