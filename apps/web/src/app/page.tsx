@@ -5,11 +5,13 @@ import LandingBanner from '@/components/LandingBanner'
 import FAQ from '@/components/FAQ'
 import RightsStrip from '@/components/RightsStrip'
 import { isClosing } from '@/lib/matter'
+import { paymentsMode } from '@/lib/payments'
 
 const PAISE = 100
 
 export default async function Home() {
   const campaigns = await listPublicCampaigns(prisma)
+  const comingSoon = paymentsMode() === 'disabled'
 
   const funding = campaigns.filter((c) => c.stage === 'LIVE' && !isClosing(c))
   const raisedPaise = campaigns.reduce((sum, c) => sum + c.raisedPaise, 0)
@@ -46,6 +48,11 @@ export default async function Home() {
               Bring a matter
             </a>
           </div>
+          {comingSoon && (
+            <p className="hero-urgent" role="note">
+              Pledging opens soon. Online payments are being set up; until then you can follow a matter.
+            </p>
+          )}
           <p className="hero-urgent">
             Facing an eviction, demolition or detention right now? <a href="/response">Urgent help</a>
           </p>
@@ -76,7 +83,11 @@ export default async function Home() {
           <li>
             <a href="/#docket" className="door">
               <h3>I want to help</h3>
-              <p>See matters a lawyer has screened and back one. From ₹100.</p>
+              <p>
+                {comingSoon
+                  ? 'See matters a lawyer has screened and follow one. Pledging opens soon.'
+                  : 'See matters a lawyer has screened and back one. From ₹100.'}
+              </p>
             </a>
           </li>
           <li>
@@ -134,7 +145,7 @@ export default async function Home() {
         </div>
       </div>
 
-      <FAQ />
+      <FAQ comingSoon={comingSoon} />
 
       <div className="about-teaser reveal">
         <p className="kicker">The founding story</p>

@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { GUIDES, LAST_CHECKED, NOT_LEGAL_ADVICE, getGuide } from '@/lib/learn'
+import { GUIDES, LAST_CHECKED, NOT_LEGAL_ADVICE, REVIEWER, getGuide } from '@/lib/learn'
 
 export function generateStaticParams() {
   return GUIDES.map((g) => ({ slug: g.slug }))
@@ -27,6 +27,11 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
       {process.env.NODE_ENV !== 'production' && !guide.reviewed && (
         <p className="draft-banner" role="note">
           Draft: awaiting review by a practising lawyer
+        </p>
+      )}
+      {guide.reviewed && (
+        <p className="muted" role="note">
+          Reviewed by {REVIEWER}, a practising lawyer.
         </p>
       )}
       <p className="lede">{guide.intro ?? guide.summary}</p>

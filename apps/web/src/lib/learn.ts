@@ -23,6 +23,8 @@ export interface Guide {
   actions: { label: string; href: string }[]
 }
 
+/** The practising lawyer who reviews the guides. Named on a guide only once it is marked reviewed. */
+export const REVIEWER = 'Ananya Mukherjee'
 export const LAST_CHECKED = '8 December 2026'
 export const NOT_LEGAL_ADVICE =
   'This is general information, not legal advice. Laws and their exceptions vary. Speak to a lawyer about your own situation.'

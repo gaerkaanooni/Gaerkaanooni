@@ -20,6 +20,7 @@
     "db:seed": "tsx packages/db/prisma/seed.ts",
     "db:deploy": "bash scripts/deploy-migrations.sh",
     "db:promote": "tsx scripts/promote-staff.ts",
+    "db:create-staff": "tsx scripts/create-staff.ts",
     "dsh": "npx @deepseek-ai/dsh",
     "dsh:web": "npx @deepseek-ai/dsh web"
   },

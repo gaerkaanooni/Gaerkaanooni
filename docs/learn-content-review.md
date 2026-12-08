@@ -1,6 +1,7 @@
 # Learn guides: legal content for review
 
-Status: not yet reviewed by a practising lawyer (`reviewed: false` in `apps/web/src/lib/learn.ts`).
+Reviewer: Ananya Mukherjee.
+Status: not yet reviewed (`reviewed: false` in `apps/web/src/lib/learn.ts`). Once a guide is set to `reviewed: true`, its page shows "Reviewed by Ananya Mukherjee, a practising lawyer" (the `REVIEWER` constant); confirm with her that she is content to be named.
 Statements were checked against the listed sources on 8 December 2026. A lawyer should confirm each claim, then set `reviewed: true`.
 Every guide page shows "Last checked: 8 December 2026" and the standing note "This is general information, not legal advice. Laws and their exceptions vary. Speak to a lawyer about your own situation."
 

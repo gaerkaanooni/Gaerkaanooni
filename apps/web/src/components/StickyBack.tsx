@@ -11,10 +11,13 @@ export default function StickyBack({
   targetId,
   raisedPaise,
   goalPaise,
+  comingSoon = false,
 }: {
   targetId: string
   raisedPaise: number
   goalPaise: number
+  /** Payments are not open yet: the bar leads to Follow, not to a pledge. */
+  comingSoon?: boolean
 }) {
   const [show, setShow] = useState(false)
 
@@ -47,7 +50,7 @@ export default function StickyBack({
         <strong>{formatRupees(raisedPaise)}</strong> of {formatRupees(goalPaise)}
       </p>
       <button type="button" onClick={scrollToPanel}>
-        Back this matter
+        {comingSoon ? 'Follow this matter' : 'Back this matter'}
       </button>
     </div>
   )

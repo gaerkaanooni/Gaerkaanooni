@@ -93,6 +93,15 @@ describe('paymentsMode', () => {
     expect(paymentsMode()).toBe('stub')
   })
 
+  it('is disabled when PAYMENTS_COMING_SOON is 1, even with keys or in development', () => {
+    env.PAYMENTS_COMING_SOON = '1'
+    env.NODE_ENV = 'development'
+    expect(paymentsMode()).toBe('disabled')
+    env.RAZORPAY_KEY_ID = 'rzp_test_x'
+    env.RAZORPAY_KEY_SECRET = 'y'
+    expect(paymentsMode()).toBe('disabled')
+  })
+
   it('needs both keys to go live', () => {
     env.NODE_ENV = 'production'
     env.RAZORPAY_KEY_ID = 'rzp_test_x'

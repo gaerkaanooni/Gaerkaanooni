@@ -148,7 +148,10 @@ export default function BackForm({
     return (
       <div className="checkout">
         <p className="checkout-title">Pledging opens soon</p>
-        <p>We are not taking payments yet. Follow this matter to keep it on your list, and check back here.</p>
+        <p>
+          Online payments are being set up, so we are not taking pledges yet. Follow this matter to keep it on your
+          list. When pledging opens, this is where you will do it.
+        </p>
       </div>
     )
   }

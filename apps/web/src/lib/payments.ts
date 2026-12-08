@@ -3,8 +3,13 @@ import { stubRefundGateway, type RefundGateway } from '@pil/db'
 
 export type PaymentsMode = 'live' | 'stub' | 'disabled'
 
-/** live: Razorpay keys set. stub: no keys outside production (or explicitly allowed). disabled: otherwise. */
+/**
+ * live: Razorpay keys set. stub: no keys outside production (or explicitly allowed). disabled: otherwise.
+ * PAYMENTS_COMING_SOON=1 forces disabled whatever else is set, so the site can say
+ * "pledging opens soon" while the gateway account is still being set up.
+ */
 export function paymentsMode(): PaymentsMode {
+  if (process.env.PAYMENTS_COMING_SOON === '1') return 'disabled'
   if (process.env.RAZORPAY_KEY_ID && process.env.RAZORPAY_KEY_SECRET) return 'live'
   if (process.env.NODE_ENV !== 'production' || process.env.ALLOW_STUB_PAYMENTS === '1') return 'stub'
   return 'disabled'

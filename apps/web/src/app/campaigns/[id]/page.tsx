@@ -53,6 +53,8 @@ export default async function CampaignPage({ params }: { params: Promise<{ id: s
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, '') ?? ''
   const shareUrl = `${siteUrl}/campaigns/${campaign.id}`
 
+  const mode = paymentsMode()
+  const comingSoon = mode === 'disabled'
   const pledgeOpen = ACCEPTING_BACKS.includes(campaign.stage) && !closing && !deadlinePassed
   const stampLabel = closing ? 'Closing' : stageGuide(campaign.entryType, campaign.stage).label
 
@@ -88,8 +90,8 @@ export default async function CampaignPage({ params }: { params: Promise<{ id: s
       </div>
       {pledgeOpen && (
         <section id="back-panel" className="back-panel" aria-labelledby="back-heading" tabIndex={-1}>
-          <h2 id="back-heading">Back this matter</h2>
-          <BackForm campaignId={campaign.id} mode={paymentsMode()} />
+          <h2 id="back-heading">{comingSoon ? 'Follow this matter' : 'Back this matter'}</h2>
+          <BackForm campaignId={campaign.id} mode={mode} />
           <TrustStrip />
           <FollowButton campaignId={campaign.id} />
         </section>
@@ -108,6 +110,7 @@ export default async function CampaignPage({ params }: { params: Promise<{ id: s
           targetId="back-panel"
           raisedPaise={campaign.raisedPaise}
           goalPaise={campaign.goalAmountPaise}
+          comingSoon={comingSoon}
         />
       )}
     </main>

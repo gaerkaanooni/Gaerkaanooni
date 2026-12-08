@@ -66,12 +66,18 @@ const FAQS: { q: string; a: React.ReactNode }[] = [
   },
   {
     q: 'Is my donation tax deductible?',
-    a: 'Not yet. We will say so here, clearly, when it is.',
+    a: 'Not yet. We do not have 80G approval, so a pledge cannot be claimed as a deduction today. We will say so here, clearly, when that changes.',
   },
 ]
 
-export default function FAQ() {
+const COMING_SOON_FAQ: { q: string; a: React.ReactNode } = {
+  q: 'Can I pledge today?',
+  a: 'Not yet. Online payments are being set up and pledging opens soon. Until then you can follow a matter, and the rules below are the ones that will apply when it opens.',
+}
+
+export default function FAQ({ comingSoon = false }: { comingSoon?: boolean }) {
   const [open, setOpen] = useState<number | null>(0)
+  const items = comingSoon ? [COMING_SOON_FAQ, ...FAQS] : FAQS
   return (
     <>
       <div className="section-head reveal">
@@ -80,7 +86,7 @@ export default function FAQ() {
         <span className="line" />
       </div>
       <div className="faq-list reveal">
-        {FAQS.map((item, i) => {
+        {items.map((item, i) => {
           const isOpen = open === i
           return (
             <div className={`faq-item ${isOpen ? 'open' : ''}`} key={i}>
