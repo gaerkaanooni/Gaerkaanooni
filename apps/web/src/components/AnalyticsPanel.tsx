@@ -2,52 +2,81 @@ import type { Analytics } from '@pil/db'
 import { categoryLabel, isCategory } from '@pil/domain'
 import { formatRupees } from '@/lib/money'
 
+function Figures({ rows }: { rows: { label: string; value: string | number }[] }) {
+  return (
+    <dl className="ops-pairs">
+      {rows.map((r) => (
+        <div key={r.label}>
+          <dt>{r.label}</dt>
+          <dd>{r.value}</dd>
+        </div>
+      ))}
+    </dl>
+  )
+}
+
 export default function AnalyticsPanel({ analytics }: { analytics: Analytics }) {
   const { totals, money, conversion, topCategories, recentWeekly, responseFundBalancePaise } = analytics
+  const decided = conversion.liveCampaigns + conversion.fundedCampaigns
   return (
-    <>
-      <section aria-label="Totals">
-        <h2>Totals</h2>
-        <p>
-          {totals.submissions} submissions · {totals.live} live · {totals.funded} funded · {totals.dispatched}{' '}
-          dispatched · {totals.awaitingFunds} awaiting funds
+    <div className="ops-cards">
+      <section className="ops-card" aria-labelledby="an-totals">
+        <h3 id="an-totals">Totals</h3>
+        <Figures
+          rows={[
+            { label: 'Submissions', value: totals.submissions },
+            { label: 'Live', value: totals.live },
+            { label: 'Funded', value: totals.funded },
+            { label: 'Dispatched', value: totals.dispatched },
+            { label: 'Awaiting funds', value: totals.awaitingFunds },
+          ]}
+        />
+      </section>
+      <section className="ops-card" aria-labelledby="an-money">
+        <h3 id="an-money">Money</h3>
+        <Figures
+          rows={[
+            { label: 'Raised', value: formatRupees(money.totalRaisedPaise) },
+            { label: 'Refunded', value: formatRupees(money.totalRefundedPaise) },
+            { label: 'Average pledge', value: formatRupees(money.avgBackPaise) },
+            { label: 'Backers', value: money.backerCount },
+            { label: 'Response fund', value: formatRupees(responseFundBalancePaise) },
+          ]}
+        />
+      </section>
+      <section className="ops-card" aria-labelledby="an-conversion">
+        <h3 id="an-conversion">Conversion</h3>
+        <p className="ops-big">{conversion.ratePercent}%</p>
+        <p className="muted">
+          {conversion.fundedCampaigns} of {decided} listed matter{decided === 1 ? '' : 's'} reached the goal.
         </p>
       </section>
-      <section aria-label="Money">
-        <h2>Money</h2>
-        <p>
-          {formatRupees(money.totalRaisedPaise)} raised · {formatRupees(money.totalRefundedPaise)} refunded ·{' '}
-          {formatRupees(money.avgBackPaise)} avg pledge · {money.backerCount} backers
-        </p>
-        <p>Response fund: {formatRupees(responseFundBalancePaise)}</p>
+      <section className="ops-card" aria-labelledby="an-categories">
+        <h3 id="an-categories">Top categories</h3>
+        {topCategories.length === 0 ? (
+          <p className="docs-empty">No matters yet.</p>
+        ) : (
+          <Figures
+            rows={topCategories.map((c) => ({
+              label: isCategory(c.category) ? categoryLabel(c.category) : c.category,
+              value: c.count,
+            }))}
+          />
+        )}
       </section>
-      <section aria-label="Conversion">
-        <h2>Conversion</h2>
-        <p>
-          {conversion.fundedCampaigns} of {conversion.liveCampaigns + conversion.fundedCampaigns} funded (
-          {conversion.ratePercent}%)
-        </p>
+      <section className="ops-card ops-card-wide" aria-labelledby="an-weekly">
+        <h3 id="an-weekly">Weekly pledges</h3>
+        {recentWeekly.length === 0 ? (
+          <p className="docs-empty">No pledges yet.</p>
+        ) : (
+          <Figures
+            rows={recentWeekly.map((w) => ({
+              label: `Week of ${w.week}`,
+              value: `${w.contributions} pledge${w.contributions === 1 ? '' : 's'} · ${formatRupees(w.grossPaise)}`,
+            }))}
+          />
+        )}
       </section>
-      <section aria-label="Categories">
-        <h2>Top categories</h2>
-        <ul>
-          {topCategories.map((c) => (
-            <li key={c.category}>
-              {isCategory(c.category) ? categoryLabel(c.category) : c.category}: {c.count}
-            </li>
-          ))}
-        </ul>
-      </section>
-      <section aria-label="Weekly activity">
-        <h2>Weekly contributions</h2>
-        <ul>
-          {recentWeekly.map((w) => (
-            <li key={w.week}>
-              {w.week}: {w.contributions} contributions ({formatRupees(w.grossPaise)})
-            </li>
-          ))}
-        </ul>
-      </section>
-    </>
+    </div>
   )
 }

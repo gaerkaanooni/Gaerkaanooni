@@ -42,52 +42,70 @@ export default async function DashboardPage() {
     resolved: countFor('RESOLVED'),
   }
 
+  const sections = [
+    { id: 'finances', label: 'Finances' },
+    ...(analytics ? [{ id: 'analytics', label: 'Analytics' }] : []),
+    { id: 'cases', label: 'Cases' },
+    { id: 'volunteers', label: 'Volunteers' },
+    { id: 'lawyer-applications', label: 'Lawyer applications' },
+    { id: 'offers', label: 'Offers of help' },
+    { id: 'referrals', label: 'Referrals' },
+  ]
+
   return (
-    <main>
-      <h1>Operations dashboard</h1>
-      <p className="muted">
-        Signed in as {session.name ?? session.email}. <a href="/dashboard/account">Your account and password</a>
-      </p>
+    <main className="ops">
+      <header className="ops-head">
+        <p className="detail-category">Staff</p>
+        <h1>Operations dashboard</h1>
+        <p className="muted">
+          Signed in as {session.name ?? session.email}. <a href="/dashboard/account">Your account and password</a>
+        </p>
+      </header>
       <DashboardKpis finance={finances} stages={stages} />
-      <section aria-label="Finances">
-        <h2>Finances</h2>
+      <div className="ops-jump" role="navigation" aria-label="Sections on this page">
+        {sections.map((s) => (
+          <a key={s.id} href={`#${s.id}`}>
+            {s.label}
+          </a>
+        ))}
+      </div>
+      <section className="ops-section" id="finances" aria-labelledby="finances-h">
+        <h2 id="finances-h">Finances</h2>
         <FinancialSummaryCard summary={finances} />
       </section>
       {analytics && (
-        <section aria-label="Analytics" id="analytics">
-          <h2>Analytics</h2>
-          <p className="section-lede">
-            Platform-wide readout for admins: pipeline totals, money, conversion and weekly activity.
-          </p>
+        <section className="ops-section" id="analytics" aria-labelledby="analytics-h">
+          <h2 id="analytics-h">Analytics</h2>
+          <p className="section-lede">Pipeline totals, money, conversion and weekly activity across the platform.</p>
           <AnalyticsPanel analytics={analytics} />
         </section>
       )}
-      <section aria-label="Cases">
-        <h2>Cases</h2>
+      <section className="ops-section" id="cases" aria-labelledby="cases-h">
+        <h2 id="cases-h">Cases</h2>
         <CaseTable rows={cases} />
       </section>
-      <section aria-label="Volunteers">
-        <h2>Volunteers</h2>
+      <section className="ops-section" id="volunteers" aria-labelledby="volunteers-h">
+        <h2 id="volunteers-h">Volunteers</h2>
         <VolunteerDirectory volunteers={volunteers} />
       </section>
-      <section aria-label="Lawyer applications">
-        <h2>Lawyer applications</h2>
+      <section className="ops-section" id="lawyer-applications" aria-labelledby="lawyer-applications-h">
+        <h2 id="lawyer-applications-h">Lawyer applications</h2>
         <p className="section-lede">
           Practising lawyers asking to join the volunteer panel. Approval provisions their account
           and panel profile.
         </p>
         <LawyerApplicationsQueue />
       </section>
-      <section aria-label="Offers of help">
-        <h2>Offers of help</h2>
+      <section className="ops-section" id="offers" aria-labelledby="offers-h">
+        <h2 id="offers-h">Offers of help</h2>
         <p className="section-lede">
           Volunteers offering to take on a matter. Confirming checks their capacity first. A stale
           offer can never over-commit anyone.
         </p>
         <VolunteerRequestsQueue />
       </section>
-      <section aria-label="Referrals">
-        <h2>Referrals</h2>
+      <section className="ops-section" id="referrals" aria-labelledby="referrals-h">
+        <h2 id="referrals-h">Referrals</h2>
         <p className="section-lede">
           Matters brought forward on someone's behalf. Contact is only shown when the person consented.
         </p>
