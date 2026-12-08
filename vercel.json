@@ -1,6 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "buildCommand": "npm run db:generate --workspace @pil/db && npm run build",
+  "buildCommand": "npm run db:generate --workspace @pil/db && bash scripts/vercel-migrate.sh && npm run build",
   "outputDirectory": "apps/web/.next",
   "framework": "nextjs",
   "crons": [{ "path": "/api/cron/settle", "schedule": "30 18 * * *" }],
