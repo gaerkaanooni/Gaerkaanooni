@@ -37,7 +37,14 @@ export async function getCaseLedger(db: PrismaClient, caseId: string): Promise<C
     }),
     db.contribution.aggregate({ where: { caseId, status: 'REFUNDED' }, _sum: { grossAmountPaise: true } }),
     db.ledgerEntry.aggregate({ where: { caseId, type: 'SURPLUS_SWEEP' }, _sum: { amountPaise: true } }),
-    db.disbursement.findMany({ where: { caseId }, orderBy: { createdAt: 'asc' } }),
+    // Explicit select: the payee is confidential and must never be loaded on the
+    // public path. In development React serialises awaited values into the page
+    // for debugging, so a row that is merely fetched can end up in the HTML.
+    db.disbursement.findMany({
+      where: { caseId },
+      orderBy: { createdAt: 'asc' },
+      select: { id: true, category: true, amountPaise: true, note: true, createdAt: true },
+    }),
     db.backer.count({ where: { caseId, kind: 'BACKER' } }),
   ])
 

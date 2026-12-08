@@ -78,7 +78,7 @@ export async function getFundBalance(client: PrismaClient = db): Promise<number>
 }
 
 export async function loginAsStaff(page: Page): Promise<void> {
-  await page.goto('/login/staff')
+  await page.goto('/login/staff', { waitUntil: 'networkidle' })
   await page.getByLabel(/email/i).fill('staff@example.com')
   await page.getByLabel(/password/i).fill('staff-pass-123')
   await page.getByRole('button', { name: /sign in/i }).click()
@@ -88,7 +88,7 @@ export async function loginAsStaff(page: Page): Promise<void> {
 }
 
 export async function loginAsAdmin(page: Page): Promise<void> {
-  await page.goto('/login/staff')
+  await page.goto('/login/staff', { waitUntil: 'networkidle' })
   await page.getByLabel(/email/i).fill('admin@example.com')
   await page.getByLabel(/password/i).fill('staff-pass-123')
   await page.getByRole('button', { name: /sign in/i }).click()
