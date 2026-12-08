@@ -6,7 +6,14 @@ export const prisma = globalForPrisma.prisma ?? new PrismaClient()
 
 if (process.env.NODE_ENV !== 'production') globalForPrisma.prisma = prisma
 
-export { CaseRepository, type CreateSubmissionInput } from './repositories/case'
+export {
+  CaseRepository,
+  getMatterProgressByTrackingCode,
+  matterProgressStatus,
+  type CreateSubmissionInput,
+  type MatterProgress,
+  type MatterProgressStatus,
+} from './repositories/case'
 export {
   createReferral,
   listReferrals,
@@ -23,9 +30,14 @@ export {
   type CreateDocumentInput,
 } from './repositories/documents'
 export {
+  MAX_PUBLIC_SUMMARY,
+  MAX_PUBLIC_TITLE,
+  MIN_GOAL_PAISE,
   publishCampaign,
   screenCase,
+  summarizeText,
   submitCampaign,
+  type Affects,
   type PublishCampaignInput,
   type ScreenCaseInput,
   type SubmitCampaignInput,

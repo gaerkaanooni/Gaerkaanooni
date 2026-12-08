@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import IntakeForm from '@/components/IntakeForm'
 
 export const metadata: Metadata = {
-  title: 'Submit a case',
+  title: 'Bring a matter',
 }
 
 // Allow /submit and /submit?for=other (the consolidated intake page).
@@ -17,12 +17,11 @@ export default async function SubmitPage({
   return (
     <main>
       <section className="hero reveal">
-        <p className="kicker">{forWhom === 'other' ? 'You can be the reason someone gets heard' : 'It costs nothing to start'}</p>
-        <h1>{forWhom === 'other' ? 'Refer someone who needs a fair hearing' : 'Submit a case'}</h1>
+        <p className="kicker">It costs nothing to ask</p>
+        <h1>{forWhom === 'other' ? 'Speak up for someone else' : 'Bring a matter'}</h1>
         <p className="lede">
-          {forWhom === 'other'
-            ? 'If you know someone with a genuine matter who cannot afford a lawyer, you can put it forward for them, even anonymously.'
-            : 'Tell us about a legal matter that needs a hearing. It can be your own, or one you have been asked to help with. You do not need a lawyer to start.'}
+          Tell us what happened. A volunteer lawyer will read it. You do not need a lawyer, money or documents to
+          start.
         </p>
       </section>
 

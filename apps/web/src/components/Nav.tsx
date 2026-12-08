@@ -1,6 +1,7 @@
 'use client'
 
 import Link from 'next/link'
+import { usePathname } from 'next/navigation'
 import { useState } from 'react'
 import Logo from '@/components/Logo'
 
@@ -15,6 +16,8 @@ export default function Nav({
   kind?: 'staff' | 'public' | null
 }) {
   const [open, setOpen] = useState(false)
+  const pathname = usePathname()
+  const cur = (href: string) => (pathname === href ? ('page' as const) : undefined)
 
   async function handleSignOut() {
     if (kind === 'staff') {
@@ -29,6 +32,9 @@ export default function Nav({
 
   return (
     <nav aria-label="Primary">
+      <a href="#main" className="skip-link">
+        Skip to content
+      </a>
       <span className="brand">
         <Link href="/" className="wordmark">
           <Logo size={26} tone="seal" />
@@ -36,7 +42,7 @@ export default function Nav({
             Gaer<em>kaanooni</em>
           </span>
         </Link>
-        <span className="devanagari" aria-hidden="true">
+        <span className="devanagari" lang="hi" aria-hidden="true">
           ग़ैरक़ानूनी
         </span>
       </span>
@@ -59,24 +65,41 @@ export default function Nav({
         }}
       >
         <Link href="/#docket">The docket</Link>
-        <Link href="/submit">Bring a matter</Link>
-        <Link href="/response">Urgent help</Link>
-        <Link href="/volunteer">Volunteer</Link>
-        <Link href="/about">About</Link>
+        <Link href="/submit" aria-current={cur('/submit')}>
+          Get help
+        </Link>
+        <Link href="/response" className="nav-urgent" aria-current={cur('/response')}>
+          Urgent help
+        </Link>
+        <Link href="/learn" aria-current={cur('/learn')}>
+          Learn
+        </Link>
+        <Link href="/volunteer" aria-current={cur('/volunteer')}>
+          Volunteer
+        </Link>
+        <Link href="/about" aria-current={cur('/about')}>
+          About
+        </Link>
         {signedIn ? (
           <>
             {kind === 'public' && (
-              <Link href="/my">
+              <Link href="/my" aria-current={cur('/my')}>
                 My docket
               </Link>
             )}
-            {isStaff && <Link href="/dashboard">Dashboard</Link>}
+            {isStaff && (
+              <Link href="/dashboard" aria-current={cur('/dashboard')}>
+                Dashboard
+              </Link>
+            )}
             <button className="signout" onClick={handleSignOut}>
               Sign out
             </button>
           </>
         ) : (
-          <Link href="/login">Sign in</Link>
+          <Link href="/login" aria-current={cur('/login')}>
+            Sign in
+          </Link>
         )}
       </span>
     </nav>

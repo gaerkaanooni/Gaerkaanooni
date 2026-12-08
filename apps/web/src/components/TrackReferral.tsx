@@ -1,30 +1,58 @@
 'use client'
 
-import { FormEvent, useState } from 'react'
+import { FormEvent, useEffect, useRef, useState } from 'react'
 import { track } from '@/lib/analytics'
 
 /**
- * Referral tracking — the referrer's side of the journey.
+ * Progress check for a referral or a submitted matter.
  *
- * The docket number is the whole interface: no account, no personal data, and
- * the response can only ever carry a status word plus when the referral was
- * filed. That contract is what makes the number safe to share aloud.
+ * The reference number is the whole interface: no account, no personal data, and
+ * the response can only ever carry a status word plus when it was filed (and,
+ * for a listed matter, the public page). That contract is what makes the number
+ * safe to share aloud.
  */
 
 type TrackStatus = 'NEW' | 'CONTACTED' | 'ASSISTED' | 'CLOSED'
+type MatterStatus = 'RECEIVED' | 'REVIEWING' | 'ACCEPTED' | 'LISTED' | 'NOT_TAKEN'
 
 interface TrackResult {
   code: string
-  status: TrackStatus | 'unknown'
+  kind: 'referral' | 'matter' | 'unknown'
+  status: string
   createdAt: string | null
+  publicId: string | null
 }
+
+const MATTER_STEPS: { status: MatterStatus; no: string; title: string; body: string }[] = [
+  { status: 'RECEIVED', no: '01', title: 'Received', body: 'We have your matter. A lawyer has not read it yet.' },
+  {
+    status: 'REVIEWING',
+    no: '02',
+    title: 'A lawyer is reviewing it',
+    body: 'A volunteer lawyer is checking whether there is a legal claim and a court that can hear it.',
+  },
+  {
+    status: 'ACCEPTED',
+    no: '03',
+    title: 'Accepted',
+    body: 'A lawyer found a claim worth taking to court. Its public page is being prepared.',
+  },
+  {
+    status: 'LISTED',
+    no: '04',
+    title: 'Listed for funding',
+    body: 'The matter is on the docket, open for pledges.',
+  },
+]
+
+const MATTER_INDEX: Record<string, number> = { RECEIVED: 0, REVIEWING: 1, ACCEPTED: 2, LISTED: 3 }
 
 const STEPS: { status: TrackStatus; no: string; title: string; body: string }[] = [
   {
     status: 'NEW',
     no: '01',
     title: 'Received',
-    body: 'Your referral is with our volunteer lawyers, on the screening desk.',
+    body: 'Your referral is with our volunteer lawyers.',
   },
   {
     status: 'CONTACTED',
@@ -53,17 +81,30 @@ const STATUS_TO_INDEX: Record<string, number> = {
   CLOSED: 3,
 }
 
-export default function TrackReferral({ initialCode }: { initialCode?: string }) {
+export default function TrackReferral({ initialCode, autoCheck = false }: { initialCode?: string; autoCheck?: boolean }) {
   const [code, setCode] = useState(initialCode ?? '')
   const [result, setResult] = useState<TrackResult | null>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
 
-  async function submit(e: FormEvent) {
+  // Arriving from "Check progress" with ?code= looks the number up straight away,
+  // so the person is not asked to press a second button.
+  const autoChecked = useRef(false)
+  useEffect(() => {
+    if (!autoCheck || autoChecked.current || !initialCode || initialCode.trim().length < 12) return
+    autoChecked.current = true
+    void lookup(initialCode)
+  }, [autoCheck, initialCode]) // lookup is stable enough for a one-shot check
+
+  function submit(e: FormEvent) {
     e.preventDefault()
-    const value = code.trim().toUpperCase()
+    void lookup(code)
+  }
+
+  async function lookup(raw: string) {
+    const value = raw.trim().toUpperCase()
     if (value.length < 12) {
-      setError('Enter the full reference number, GAER-XXXX-XXXX, as it was shown when the referral was filed.')
+      setError('Enter the full reference number, GAER-XXXX-XXXX, as it was shown when you sent the matter.')
       return
     }
     setError('')
@@ -72,22 +113,29 @@ export default function TrackReferral({ initialCode }: { initialCode?: string })
     try {
       const res = await fetch(`/api/referrals/track?code=${encodeURIComponent(value)}`)
       const body = await res.json()
-      if (!res.ok) throw new Error(body.error ?? 'Could not track this referral')
-      const incoming: TrackResult = {
+      if (!res.ok) throw new Error(body.error ?? 'Could not check this number')
+      const kind = body.kind === 'matter' ? 'matter' : body.found ? 'referral' : 'unknown'
+      setResult({
         code: value,
-        status: (body.status as TrackStatus) ?? 'unknown',
-        createdAt: body.found ? (body.createdAt as string | null) : null,
-      }
-      setResult(incoming)
-      if (body.found) void track({ name: 'referral_tracked', props: { status: body.status } })
+        kind,
+        status: kind === 'unknown' ? 'unknown' : String(body.status),
+        createdAt: kind === 'unknown' ? null : (body.createdAt as string | null),
+        publicId: kind === 'matter' ? ((body.publicId as string | null) ?? null) : null,
+      })
+      if (kind !== 'unknown') void track({ name: 'referral_tracked', props: { status: body.status } })
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Could not track this referral')
+      setError(err instanceof Error ? err.message : 'Could not check this number')
     } finally {
       setBusy(false)
     }
   }
 
-  const reachedIndex = result ? STATUS_TO_INDEX[result.status] ?? 0 : null
+  const steps = result?.kind === 'matter' ? MATTER_STEPS : STEPS
+  const reachedIndex =
+    result && result.kind !== 'unknown'
+      ? (result.kind === 'matter' ? MATTER_INDEX[result.status] : STATUS_TO_INDEX[result.status]) ?? 0
+      : null
+  const notTaken = result?.kind === 'matter' && result.status === 'NOT_TAKEN'
 
   return (
     <div className="referral-track">
@@ -95,6 +143,7 @@ export default function TrackReferral({ initialCode }: { initialCode?: string })
         <label htmlFor="referral-code">Your reference number</label>
         <input
           id="referral-code"
+          name="code"
           value={code}
           onChange={(e) => setCode(e.target.value)}
           placeholder="GAER-XXXX-XXXX"
@@ -104,11 +153,10 @@ export default function TrackReferral({ initialCode }: { initialCode?: string })
           aria-describedby="referral-code-hint"
         />
         <p id="referral-code-hint" className="muted" style={{ marginTop: 8, fontSize: '0.9rem' }}>
-          Quoted verbatim when your referral was filed. No account is needed. The number tracks the matter, not
-          the person.
+          It looks like GAER-XXXX-XXXX. No account is needed. The number shows progress only, never names or details.
         </p>
         <button type="submit" className="button" disabled={busy}>
-          {busy ? 'Looking…' : 'Track my referral'}
+          {busy ? 'Looking…' : 'Check progress'}
         </button>
       </form>
       {error && (
@@ -120,19 +168,27 @@ export default function TrackReferral({ initialCode }: { initialCode?: string })
         <div className="track-outcome" aria-live="polite">
           <p className="kicker">No match</p>
           <p>
-            No referral is tracked under this number. If the screen was hard to read, check each letter with us, or
-            return to the intake page.
+            Nothing is filed under this number. Check each letter and digit, then try again.
           </p>
         </div>
       )}
-      {result && result.status !== 'unknown' && (
+      {result && notTaken && (
+        <div className="track-outcome" aria-live="polite">
+          <p className="kicker">Reference number {result.code}</p>
+          <p>
+            After review, this is not a matter we can take to court. You may still be entitled to free legal aid from
+            the government: call the NALSA helpline on <a href="tel:15100">15100</a>.
+          </p>
+        </div>
+      )}
+      {result && result.kind !== 'unknown' && !notTaken && (
         <div className="track-outcome" aria-live="polite">
           <p className="kicker">
-            Docket № {result.code} · filed{' '}
+            Reference number {result.code} · sent{' '}
             {result.createdAt ? new Date(result.createdAt).toLocaleDateString('en-IN', { dateStyle: 'medium' }) : ''}
           </p>
           <ol className="track-steps">
-            {STEPS.map((s, i) => {
+            {steps.map((s, i) => {
               const reached = reachedIndex !== null && i <= reachedIndex
               const current = reachedIndex === i
               return (
@@ -146,9 +202,15 @@ export default function TrackReferral({ initialCode }: { initialCode?: string })
               )
             })}
           </ol>
+          {result.publicId && (
+            <p>
+              <a className="button" href={`/campaigns/${result.publicId}`}>
+                See the public page
+              </a>
+            </p>
+          )}
           <p className="privacy-note">
-            This docket shows progress, not particulars. The details of the matter stay with the screening team; what
-            you can be told here is shaped on what is safe to send.
+            This page shows progress, not particulars. The details of the matter stay with the lawyers who review it.
           </p>
         </div>
       )}

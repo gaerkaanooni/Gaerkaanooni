@@ -51,24 +51,25 @@ test('a funded matter is taken to court and its money is accounted for in public
   const adminCtx = await browser.newContext()
   const admin = await adminCtx.newPage()
   await loginAsAdmin(admin)
-  await admin.goto(`/dashboard/cases/${id}`)
+  // Wait for hydration: a click before React attaches handlers is lost.
+  await admin.goto(`/dashboard/cases/${id}`, { waitUntil: 'networkidle' })
   const progress = admin.locator('section.staff-panel', { has: admin.getByRole('heading', { name: 'Case progress' }) })
   const money = admin.locator('section.staff-panel', { has: admin.getByRole('heading', { name: 'Money' }) })
-  await expect(progress.locator('.stage')).toHaveText('FUNDED')
+  await expect(progress.locator('.stage')).toHaveText('Funded')
 
   await progress.getByRole('button', { name: 'Mark counsel assigned' }).click()
-  await expect(progress.locator('.stage')).toHaveText('ASSIGNED')
+  await expect(progress.locator('.stage')).toHaveText('Lawyer assigned')
   await expect(progress).toContainText(counselName)
   expect((await db.assignment.findUnique({ where: { id: assignment.id } }))?.kind).toBe('PRIMARY')
 
   await progress.getByLabel('Court name').fill(courtName)
   await progress.getByLabel('Filing reference').fill(filingRef)
   await progress.getByRole('button', { name: 'Mark filed' }).click()
-  await expect(progress.locator('.stage')).toHaveText('FILED')
+  await expect(progress.locator('.stage')).toHaveText('Filed in court')
 
   await progress.getByLabel(/note for the public update/i).fill(hearingNote)
   await progress.getByRole('button', { name: 'Mark hearings under way' }).click()
-  await expect(progress.locator('.stage')).toHaveText('IN_PROGRESS')
+  await expect(progress.locator('.stage')).toHaveText('Hearings under way')
 
   await money.getByLabel('Category').selectOption('COURT_FEE')
   await money.getByLabel('Amount in rupees').fill('1200')
@@ -87,14 +88,14 @@ test('a funded matter is taken to court and its money is accounted for in public
 
   await progress.getByLabel(/outcome summary/i).fill(outcome)
   await progress.getByRole('button', { name: 'Mark resolved' }).click()
-  await expect(progress.locator('.stage')).toHaveText('RESOLVED')
+  await expect(progress.locator('.stage')).toHaveText('Decided')
   await adminCtx.close()
 
   // Signed out: the public record.
   const publicCtx = await browser.newContext()
   const pub = await publicCtx.newPage()
-  await pub.goto(`/campaigns/${id}`)
-  await expect(pub.locator('.detail-file .stamp')).toHaveText('RESOLVED')
+  await pub.goto(`/campaigns/${id}`, { waitUntil: 'networkidle' })
+  await expect(pub.locator('.detail-file .stamp')).toHaveText('Decided')
   await expect(pub.getByText(/sign out/i)).toHaveCount(0)
 
   const trail = pub.locator('section.court-trail')
@@ -105,9 +106,12 @@ test('a funded matter is taken to court and its money is accounted for in public
 
   const ledger = pub.locator('section.case-ledger')
   await expect(ledger.getByRole('heading', { name: 'Where the money stands' })).toBeVisible()
-  await expect(ledger.locator('.ledger-totals div', { hasText: 'Reached the case' })).toContainText('₹5,700')
-  await expect(ledger.locator('.ledger-totals div', { hasText: 'Released so far' })).toContainText('₹1,200')
-  await expect(ledger.locator('.ledger-totals div', { hasText: 'Balance held' })).toContainText('₹4,500')
+  await expect(ledger.locator('.ledger-totals div', { hasText: 'Reached this matter' })).toContainText('₹5,700')
+  await expect(ledger.locator('.ledger-totals div', { hasText: 'Paid out so far' })).toContainText('₹1,200')
+  // Not finalised: the ₹700 above the ₹5,000 goal is reserved until the deadline split,
+  // so what is held is ₹5,700 - ₹700 reserved - ₹1,200 paid out = ₹3,800.
+  await expect(ledger.locator('.ledger-totals div', { hasText: 'Raised above the goal' })).toContainText('₹700')
+  await expect(ledger.locator('.ledger-totals div', { hasText: 'Held for this matter' })).toContainText('₹3,800')
   const releaseRow = ledger.locator('tbody tr')
   await expect(releaseRow).toHaveCount(1)
   await expect(releaseRow).toContainText('Court fee')
@@ -116,10 +120,13 @@ test('a funded matter is taken to court and its money is accounted for in public
 
   // The payee is confidential: not in the rendered text nor in the serialized payload.
   await expect(pub.locator('body')).not.toContainText(payee)
-  expect(await pub.content()).not.toContain(payee)
+  // On failure the surrounding markup is the diagnosis, so assert on the snippet.
+  const html = await pub.content()
+  const at = html.indexOf(payee)
+  expect(at === -1 ? '' : html.slice(Math.max(0, at - 300), at + 100)).toBe('')
 
   const feed = pub.locator('ul.update-feed')
-  for (const heading of ['Counsel assigned', 'Filed in court', 'Hearings under way', 'Funds released', 'Matter resolved']) {
+  for (const heading of ['Lawyer assigned', 'Filed in court', 'Hearings under way', 'Funds released', 'Matter resolved']) {
     await expect(feed.getByRole('heading', { name: heading })).toHaveCount(1)
   }
   await expect(feed).toContainText(filingRef)
@@ -144,7 +151,7 @@ test('a missed campaign is settled and the backer sees the refund', async ({ bro
   await loginAsPublic(citizen, email)
   await citizen.goto(`/campaigns/${id}`)
   await citizen.getByLabel(/or enter an amount/i).fill('1000')
-  await citizen.getByRole('button', { name: 'Back this campaign' }).click()
+  await citizen.getByRole('button', { name: 'Pledge ₹1,000' }).click()
   await citizen.getByRole('button', { name: /pay ₹1,000 securely/i }).click()
   await expect(citizen.getByText('Your pledge is recorded')).toBeVisible({ timeout: 15_000 })
 
@@ -160,8 +167,8 @@ test('a missed campaign is settled and the backer sees the refund', async ({ bro
   // Deadline passes: funding closes on the page and in the API.
   await forceDeadlinePast(id)
   await citizen.goto(`/campaigns/${id}`)
-  await expect(citizen.locator('.detail-file .stamp')).toHaveText('CLOSING')
-  await expect(citizen.getByRole('button', { name: 'Back this campaign' })).toHaveCount(0)
+  await expect(citizen.locator('.detail-file .stamp')).toHaveText('Closing')
+  await expect(citizen.getByRole('button', { name: /pledge ₹|choose an amount/i })).toHaveCount(0)
   const lateBack = await citizen.request.post(`/api/campaigns/${id}/back`, {
     data: { grossAmountPaise: 100_000, gatewayFeePaise: 0 },
   })

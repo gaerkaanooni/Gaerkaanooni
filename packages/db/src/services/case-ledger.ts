@@ -7,6 +7,8 @@ export interface CaseLedger {
   refundedPaise: number
   sweptToFundPaise: number
   disbursedPaise: number
+  /** Money above the goal before the deadline settlement: not spendable until it is split. */
+  reservedSurplusPaise: number
   balancePaise: number
   goalPaise: number
   backerCount: number
@@ -42,6 +44,7 @@ export async function getCaseLedger(db: PrismaClient, caseId: string): Promise<C
   const netRaisedPaise = captured._sum.netToCasePaise ?? 0
   const sweptToFundPaise = swept._sum.amountPaise ?? 0
   const disbursedPaise = rows.reduce((sum, r) => sum + r.amountPaise, 0)
+  const reservedSurplusPaise = caseRec.finalizedAt ? 0 : Math.max(0, netRaisedPaise - caseRec.goalAmountPaise)
 
   return {
     grossRaisedPaise: captured._sum.grossAmountPaise ?? 0,
@@ -50,7 +53,8 @@ export async function getCaseLedger(db: PrismaClient, caseId: string): Promise<C
     refundedPaise: refunded._sum.grossAmountPaise ?? 0,
     sweptToFundPaise,
     disbursedPaise,
-    balancePaise: netRaisedPaise - sweptToFundPaise - disbursedPaise,
+    reservedSurplusPaise,
+    balancePaise: netRaisedPaise - sweptToFundPaise - disbursedPaise - reservedSurplusPaise,
     goalPaise: caseRec.goalAmountPaise,
     backerCount,
     disbursements: rows.map((r) => ({

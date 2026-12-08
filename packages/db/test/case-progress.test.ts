@@ -116,7 +116,7 @@ describe('court lifecycle', () => {
 
     const updates = await db.caseUpdate.findMany({ where: { caseId: c.id, published: true } })
     expect(updates.map((u) => u.title).sort()).toEqual(
-      ['Counsel assigned', 'Filed in court', 'Hearings under way', 'Matter resolved'].sort(),
+      ['Lawyer assigned', 'Filed in court', 'Hearings under way', 'Matter resolved'].sort(),
     )
     const filed = updates.find((u) => u.title === 'Filed in court')
     expect(filed?.body).toContain('Delhi High Court')

@@ -14,7 +14,7 @@ export interface DisbursementPanelData {
 
 const CATEGORY_LABEL: Record<string, string> = {
   COURT_FEE: 'Court fee',
-  LAWYER_DISBURSEMENT: 'Counsel expenses',
+  LAWYER_DISBURSEMENT: "Lawyer's expenses",
   FILING: 'Filing costs',
   MISC: 'Other',
 }

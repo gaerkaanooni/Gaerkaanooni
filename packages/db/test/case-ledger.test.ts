@@ -63,6 +63,7 @@ describe('getCaseLedger', () => {
       refundedPaise: 200_000,
       sweptToFundPaise: 50_000,
       disbursedPaise: 100_000,
+      reservedSurplusPaise: 0,
       balancePaise: 1_180_000,
       goalPaise: 1_000_000,
       backerCount: 1,
@@ -71,6 +72,61 @@ describe('getCaseLedger', () => {
     expect(ledger?.disbursements[0]).not.toHaveProperty('payee')
     expect(JSON.stringify(ledger)).not.toContain('Secret Payee')
     expect(JSON.stringify(ledger)).not.toContain('admin_1')
+  })
+})
+
+describe('getCaseLedger reserved surplus', () => {
+  const mkCase = (finalizedAt: Date | null) =>
+    db.case.create({
+      data: {
+        entryType: 'FUNDED',
+        title: 'Surplus',
+        summary: 's',
+        category: 'LABOR',
+        stage: 'FUNDED',
+        goalAmountPaise: 1_000_000,
+        publishedAt: new Date(),
+        finalizedAt,
+      },
+    })
+  const capture = (caseId: string, net: number) =>
+    db.contribution.create({
+      data: { caseId, grossAmountPaise: net, totalFeePaise: 0, netToCasePaise: net, status: 'CAPTURED' },
+    })
+
+  it('holds money above the goal out of the balance before finalisation, matching recordDisbursement', async () => {
+    const c = await mkCase(null)
+    await capture(c.id, 1_400_000)
+
+    const ledger = await getCaseLedger(db, c.id)
+    expect(ledger?.reservedSurplusPaise).toBe(400_000)
+    expect(ledger?.balancePaise).toBe(1_000_000)
+
+    const spend = (amountPaise: number) =>
+      recordDisbursement(db, {
+        caseId: c.id,
+        actorId: 'admin_1',
+        actorRole: 'ADMIN',
+        category: 'FILING',
+        amountPaise,
+        payee: 'P',
+        note: 'n',
+      })
+    await expect(spend(ledger!.balancePaise + 1)).rejects.toThrow(/exceeds the available/i)
+    await spend(ledger!.balancePaise)
+    expect((await getCaseLedger(db, c.id))?.balancePaise).toBe(0)
+  })
+
+  it('has no reserved surplus once the campaign is finalised, or at or below the goal', async () => {
+    const done = await mkCase(new Date())
+    await capture(done.id, 1_400_000)
+    expect((await getCaseLedger(db, done.id))?.reservedSurplusPaise).toBe(0)
+    expect((await getCaseLedger(db, done.id))?.balancePaise).toBe(1_400_000)
+
+    const short = await mkCase(null)
+    await capture(short.id, 600_000)
+    expect((await getCaseLedger(db, short.id))?.reservedSurplusPaise).toBe(0)
+    expect((await getCaseLedger(db, short.id))?.balancePaise).toBe(600_000)
   })
 })
 

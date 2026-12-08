@@ -85,6 +85,8 @@ describe('getPublicCampaign', () => {
 
     expect(view).not.toBeNull()
     expect(view?.title).toBe('Yamuna pollution')
+    expect(view?.matterNo).toBe((await db.case.findUniqueOrThrow({ where: { id: c.id } })).matterNo)
+    expect(view?.matterNo).toBeGreaterThan(0)
     expect(view?.raisedPaise).toBe(19_000)
     expect(view?.goalAmountPaise).toBe(500_000)
     expect(view?.backerCount).toBe(1)
@@ -121,5 +123,6 @@ describe('listPublicCampaigns', () => {
     expect(list.map((c) => c.id)).not.toContain(other.id)
     const found = list.find((c) => c.id === live.id)
     expect(found?.raisedPaise).toBe(9_500)
+    expect(typeof found?.matterNo).toBe('number')
   })
 })

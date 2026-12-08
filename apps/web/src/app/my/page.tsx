@@ -1,17 +1,17 @@
 import Link from 'next/link'
 import { getBackerDocket, prisma } from '@pil/db'
-import { categoryLabel, type CategoryName } from '@pil/domain'
+import { formatMatterNo, stageGuide } from '@pil/domain'
 import { formatRupees } from '@/lib/money'
 import { getPublicUser } from '@/lib/public-auth'
+import { CATEGORY_LABELS } from '@/lib/categoryLabels'
+import StageExplainer from '@/components/StageExplainer'
 
 export const dynamic = 'force-dynamic'
 
 export const metadata = {
-  title: 'My docket',
+  title: 'Your pledges',
   description: 'Your pledges, what reached each matter, and what was refunded.',
 }
-
-const STAGE_LABEL = (s: string) => s.replace(/_/g, ' ')
 
 const PLEDGE_STAMPS: Record<string, { label: string; cls: string; note: string }> = {
   CAPTURED: { label: 'PAID', cls: 'stamp-good', note: 'Charged and counted toward this matter.' },
@@ -31,14 +31,15 @@ export default async function MyDocketPage() {
   if (!user) {
     return (
       <main className="narrow">
-        <p className="detail-category reveal">The ledger · your record</p>
-        <h1 className="reveal d1">Your commitments, on the record</h1>
+        <p className="detail-category reveal">Your record</p>
+        <h1 className="reveal d1">Your pledges</h1>
         <p className="lede reveal d2">
-          Every pledge you make while signed in is listed here with its fee split and its current state.
+          Every pledge you make while signed in is listed here, with the 5% fee, what reached the matter, and where the
+          matter stands.
         </p>
         <div className="cta-row reveal d3">
           <Link href="/login" className="button">
-            Sign in to open your docket
+            Sign in to see your pledges
           </Link>
           <Link href="/campaigns" className="button ghost">
             Browse the docket
@@ -46,7 +47,7 @@ export default async function MyDocketPage() {
         </div>
         <p className="muted reveal d4" style={{ marginTop: 14, fontSize: '0.9rem', maxWidth: 560 }}>
           Pledges made without signing in are still recorded and counted by the matter, but they cannot be attached to
-          a personal docket.
+          your list of pledges.
         </p>
       </main>
     )
@@ -57,11 +58,12 @@ export default async function MyDocketPage() {
 
   return (
     <main>
-      <p className="detail-category">The ledger · {user.email ?? user.name}</p>
+      <p className="detail-category">Your record · {user.email ?? user.name}</p>
       <div className="detail-file">
-        <h1>Your commitments, on the record</h1>
+        <h1>Your pledges</h1>
         <p className="summary" style={{ marginTop: 10 }}>
-          Every pledge you make while signed in is listed here with its fee split and its current state.
+          Every pledge you make while signed in is listed here, with the 5% fee, what reached the matter, and where the
+          matter stands.
         </p>
         <dl className="kpi-strip">
           <div className="kpi">
@@ -69,7 +71,7 @@ export default async function MyDocketPage() {
             <dd>{formatRupees(docket.pledgesTotalPaise)}</dd>
           </div>
           <div className="kpi">
-            <dt>Reached the case</dt>
+            <dt>Reached the matters</dt>
             <dd>{formatRupees(docket.netToCasesTotalPaise)}</dd>
           </div>
           <div className="kpi">
@@ -89,14 +91,15 @@ export default async function MyDocketPage() {
         </h2>
         {pledges.length === 0 ? (
           <div className="docket-empty">
-            <p className="kicker">Nothing on your ledger yet</p>
-            <h3>Your first pledge lands here</h3>
+            <p className="kicker">No pledges yet</p>
+            <h3>Your first pledge will appear here</h3>
             <p>
-              When you back a matter, this page lists the amount, the fee split and the current state of your pledge.
+              When you back a matter, this page lists the amount, the 5% fee, what reached the matter, and where the
+              matter stands. Matters open for pledges are on the docket.
             </p>
             <div className="cta-row">
               <Link href="/campaigns" className="button">
-                Find a matter
+                See the docket
               </Link>
             </div>
           </div>
@@ -105,11 +108,15 @@ export default async function MyDocketPage() {
             {pledges.map((p, i) => (
               <li key={p.id} className={`pledge reveal ${i % 3 === 0 ? 'd1' : i % 3 === 1 ? 'd2' : 'd3'}`}>
                 <span className={`pledge-stamp ${PLEDGE_STAMPS[p.status]?.cls ?? ''}`} aria-hidden="true">
-                  {PLEDGE_STAMPS[p.status]?.label ?? STAGE_LABEL(p.status)}
+                  {PLEDGE_STAMPS[p.status]?.label ?? 'Pledge'}
                 </span>
                 <p className="case-no">
-                  <span>pledge · {fmtDate(p.createdAt)}</span>
-                  <span className={`stage stage-${p.caseStage.toLowerCase()}`}>{STAGE_LABEL(p.caseStage)}</span>
+                  <span>
+                    {formatMatterNo(p.caseMatterNo)} · pledged {fmtDate(p.createdAt)}
+                  </span>
+                  <span className={`stage stage-${p.caseStage.toLowerCase()}`}>
+                    {stageGuide(p.caseEntryType, p.caseStage).label}
+                  </span>
                 </p>
                 {p.caseIsPublic ? (
                   <Link href={`/campaigns/${p.caseId}`}>
@@ -119,10 +126,11 @@ export default async function MyDocketPage() {
                   <h3>{p.caseTitle}</h3>
                 )}
                 <p className="muted" style={{ marginTop: '4px' }}>
-                  {categoryLabel(p.caseCategory as CategoryName)}
+                  {CATEGORY_LABELS[p.caseCategory] ?? 'Other'}
                   {p.caseRegion ? ` · ${p.caseRegion}` : ''} ·{' '}
                   {formatRupees(p.caseRaisedPaise)} raised of {formatRupees(p.caseGoalPaise)} goal
                 </p>
+                <StageExplainer entryType={p.caseEntryType} stage={p.caseStage} variant="inline" />
                 <div className="receipt no-side-margin">
                   <div className="receipt-row">
                     <span>Pledge</span>
@@ -133,7 +141,7 @@ export default async function MyDocketPage() {
                     <span>− {formatRupees(p.totalFeePaise)}</span>
                   </div>
                   <div className="receipt-row net">
-                    <span>Reaches the case</span>
+                    <span>Reaches the matter</span>
                     <strong>{formatRupees(p.netToCasePaise)}</strong>
                   </div>
                 </div>
@@ -148,24 +156,26 @@ export default async function MyDocketPage() {
 
       <section aria-labelledby="follows-heading" style={{ marginTop: 34 }}>
         <h2 id="follows-heading" className="section-heading">
-          Cases you follow
+          Matters you follow
         </h2>
         {followed.length === 0 ? (
           <p className="muted" style={{ maxWidth: 560 }}>
-            Follow a matter without pledging and track it here, from filing to judgment.
+            Follow a matter without pledging and its stage is shown here as it moves from filing to a decision. Follow
+            one from the docket.
           </p>
         ) : (
           <ul className="follow-list">
             {followed.map((f, i) => (
               <li key={f.id} className={`follow-row reveal ${i % 3 === 0 ? 'd1' : i % 3 === 1 ? 'd2' : 'd3'}`}>
-                <span className={`stage stage-${f.stage.toLowerCase()}`}>{STAGE_LABEL(f.stage)}</span>
+                <span className="matter-no">{formatMatterNo(f.matterNo)}</span>
+                <span className={`stage stage-${f.stage.toLowerCase()}`}>{stageGuide(f.entryType, f.stage).label}</span>
                 {f.isPublic ? (
                   <Link href={`/campaigns/${f.id}`}>{f.title}</Link>
                 ) : (
                   <span>{f.title}</span>
                 )}
                 <span className="muted">
-                  {categoryLabel(f.category as CategoryName)}
+                  {CATEGORY_LABELS[f.category] ?? 'Other'}
                   {f.region ? ` · ${f.region}` : ''}
                 </span>
               </li>

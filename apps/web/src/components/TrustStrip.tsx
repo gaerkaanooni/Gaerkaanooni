@@ -7,7 +7,7 @@ export default function TrustStrip() {
   const items = [
     { icon: '₹', label: '5% comes out of your pledge, never on top' },
     { icon: '↺', label: 'Refunded in full if the goal is missed' },
-    { icon: '▤', label: 'Every rupee on the public ledger' },
+    { icon: '▤', label: 'Every payment out is listed on the matter page' },
   ]
   return (
     <ul className="trust-strip" aria-label="How your pledge is protected">

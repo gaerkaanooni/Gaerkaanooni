@@ -9,7 +9,13 @@ import FollowButton from '@/components/FollowButton'
 import ViewCampaignTracker from '@/components/ViewCampaignTracker'
 import TrustStrip from '@/components/TrustStrip'
 import ShareRow from '@/components/ShareRow'
-import { isClosing, matterNo } from '@/lib/matter'
+import { isClosing } from '@/lib/matter'
+import { formatMatterNo, stageGuide } from '@pil/domain'
+import { CATEGORY_LABELS } from '@/lib/categoryLabels'
+import StageExplainer from '@/components/StageExplainer'
+import MatterRoad from '@/components/MatterRoad'
+import MoneyPlan from '@/components/MoneyPlan'
+import StickyBack from '@/components/StickyBack'
 import CourtTrail from '@/components/CourtTrail'
 import CaseLedger from '@/components/CaseLedger'
 
@@ -19,14 +25,15 @@ const ACCEPTING_BACKS = ['LIVE', 'FUNDED', 'DISPATCHED']
 function Description({ text }: { text: string | null }) {
   if (!text) return null
   return (
-    <div className="description">
+    <section className="description" aria-labelledby="story-heading">
+      <h2 id="story-heading">What happened</h2>
       {text
         .split(/\n{2,}/)
         .filter((p) => p.trim().length > 0)
         .map((p, i) => (
           <p key={i}>{p}</p>
         ))}
-    </div>
+    </section>
   )
 }
 
@@ -46,24 +53,30 @@ export default async function CampaignPage({ params }: { params: Promise<{ id: s
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, '') ?? ''
   const shareUrl = `${siteUrl}/campaigns/${campaign.id}`
 
+  const pledgeOpen = ACCEPTING_BACKS.includes(campaign.stage) && !closing && !deadlinePassed
+  const stampLabel = closing ? 'Closing' : stageGuide(campaign.entryType, campaign.stage).label
+
   return (
     <main>
       <ViewCampaignTracker campaignId={campaign.id} />
       <p className="detail-category reveal">
-        {campaign.category.toLowerCase()} case · {campaign.region ? `${campaign.region} · ` : ''}matter №{' '}
-        {matterNo(campaign.id)}
+        {CATEGORY_LABELS[campaign.category] ?? 'Other'} · {campaign.region ? `${campaign.region} · ` : ''}
+        {formatMatterNo(campaign.matterNo)}
       </p>
       <div className="detail-file reveal d1">
         <span className="stamp" aria-hidden="true">
-          {closing ? 'CLOSING' : campaign.stage.replace(/_/g, ' ')}
+          {stampLabel}
         </span>
         <h1>{campaign.title}</h1>
         <p className="summary">{campaign.summary}</p>
-        <Description text={campaign.description} />
+      </div>
+      <StageExplainer entryType={campaign.entryType} stage={campaign.stage} closing={closing} />
+      <MatterRoad entryType={campaign.entryType} stage={campaign.stage} />
+      <div className="funding-block">
         {campaign.deadlineAt && <Countdown deadlineAt={campaign.deadlineAt} closing={closing} />}
         {campaign.entryType === 'DISPATCHED' ? (
           <p className="funding-figures response-funded">
-            <span className="stage stage-urgent">URGENT</span> <span>Funded from the response fund</span>
+            <span className="stage stage-urgent">Urgent</span> <span>Funded from the response fund</span>
           </p>
         ) : closing ? null : (
           <FundingProgress raisedPaise={campaign.raisedPaise} goalPaise={campaign.goalAmountPaise} />
@@ -72,21 +85,31 @@ export default async function CampaignPage({ params }: { params: Promise<{ id: s
           {campaign.backerCount} backer{campaign.backerCount === 1 ? '' : 's'} · {campaign.supporterCount} supporter
           {campaign.supporterCount === 1 ? '' : 's'}
         </p>
-        <ShareRow title={campaign.title} url={shareUrl} />
       </div>
-      {ACCEPTING_BACKS.includes(campaign.stage) && !closing && !deadlinePassed && (
-        <>
-          <TrustStrip />
+      {pledgeOpen && (
+        <section id="back-panel" className="back-panel" aria-labelledby="back-heading" tabIndex={-1}>
+          <h2 id="back-heading">Back this matter</h2>
           <BackForm campaignId={campaign.id} mode={paymentsMode()} />
-          <div className="follow-block">
-            <FollowButton campaignId={campaign.id} />
-          </div>
-        </>
+          <TrustStrip />
+          <FollowButton campaignId={campaign.id} />
+        </section>
       )}
+      {isFunded && <MoneyPlan />}
+      <Description text={campaign.description} />
       <CourtTrail trail={trail} />
       {isFunded && <CaseLedger ledger={ledger} />}
-      <h2>Updates</h2>
-      <UpdateFeed updates={campaign.updates} />
+      <ShareRow title={campaign.title} url={shareUrl} />
+      <section className="updates" aria-labelledby="updates-heading">
+        <h2 id="updates-heading">Updates</h2>
+        <UpdateFeed updates={campaign.updates} />
+      </section>
+      {pledgeOpen && (
+        <StickyBack
+          targetId="back-panel"
+          raisedPaise={campaign.raisedPaise}
+          goalPaise={campaign.goalAmountPaise}
+        />
+      )}
     </main>
   )
 }

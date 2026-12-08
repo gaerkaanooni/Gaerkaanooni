@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
+import { stageGuide } from '@pil/domain'
 
 export interface CaseProgressTrail {
   stage: string
@@ -20,10 +21,12 @@ export default function CaseProgressPanel({
   caseId,
   trail,
   canAdvance,
+  entryType = 'FUNDED',
 }: {
   caseId: string
   trail: CaseProgressTrail
   canAdvance: boolean
+  entryType?: 'FUNDED' | 'DISPATCHED'
 }) {
   const router = useRouter()
   const [error, setError] = useState('')
@@ -55,7 +58,7 @@ export default function CaseProgressPanel({
   }
 
   const fields: [string, string | null][] = [
-    ['Counsel', trail.counsel.length > 0 ? trail.counsel.join(', ') : null],
+    ['Lawyer', trail.counsel.length > 0 ? trail.counsel.join(', ') : null],
     ['Court', trail.courtName],
     ['Filing reference', trail.filingRef],
     ['Filed on', dateLabel(trail.filedAt)],
@@ -67,7 +70,7 @@ export default function CaseProgressPanel({
     <section className="staff-panel">
       <h2>Case progress</h2>
       <p>
-        Current stage: <span className={`stage stage-${trail.stage.toLowerCase()}`}>{trail.stage}</span>
+        Current stage: <span className={`stage stage-${trail.stage.toLowerCase()}`}>{stageGuide(entryType, trail.stage).label}</span>
       </p>
       <dl className="ledger-totals">
         {fields

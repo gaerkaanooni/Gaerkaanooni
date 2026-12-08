@@ -9,6 +9,7 @@ export interface PublicCaseUpdate {
 
 export interface PublicCampaign {
   id: string
+  matterNo: number
   title: string
   summary: string
   description: string | null
@@ -47,6 +48,7 @@ export async function getPublicCampaign(db: PrismaClient, id: string): Promise<P
 
   return {
     id: caseRec.id,
+    matterNo: caseRec.matterNo,
     title: caseRec.title,
     summary: caseRec.summary,
     description: caseRec.description,

@@ -14,7 +14,7 @@ export default function LandingBanner() {
       <div className="banner-track">
         {strip.map((t, i) => (
           <span className="banner-item" key={i}>
-            {t}
+            {t === 'जनहित' ? <span lang="hi">{t}</span> : t}
             <span aria-hidden="true" className="banner-sep">
               ✳
             </span>

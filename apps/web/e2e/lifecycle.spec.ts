@@ -35,7 +35,7 @@ test('a funded-track campaign reaches FUNDED end to end and is shown on the dash
   await loginAsStaff(page)
   await page.goto('/dashboard')
   const row = page.locator('tr', { hasText: title })
-  await expect(row.locator('.stage-funded')).toHaveText('FUNDED')
+  await expect(row.locator('.stage-funded')).toHaveText('Funded')
 })
 
 test('an expired campaign is bulk-refunded and closed', async ({ page, request }) => {
@@ -63,7 +63,7 @@ test('an expired campaign is bulk-refunded and closed', async ({ page, request }
   await loginAsStaff(page)
   await page.goto('/dashboard')
   const row = page.locator('tr', { hasText: title })
-  await expect(row.locator('.stage-closed')).toHaveText('CLOSED')
+  await expect(row.locator('.stage-closed')).toHaveText('Closed')
   await expect(row).toContainText('₹0 of ₹5,000')
 })
 

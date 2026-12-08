@@ -1,4 +1,5 @@
 import type { CaseListRow } from '@pil/db'
+import { formatMatterNo, stageGuide } from '@pil/domain'
 import { formatRupees } from '@/lib/money'
 
 export default function CaseTable({ rows }: { rows: CaseListRow[] }) {
@@ -7,7 +8,7 @@ export default function CaseTable({ rows }: { rows: CaseListRow[] }) {
       <table>
         <thead>
           <tr>
-            <th>Case</th>
+            <th>Matter</th>
             <th>Stage</th>
             <th>Raised</th>
             <th>Flags</th>
@@ -16,9 +17,11 @@ export default function CaseTable({ rows }: { rows: CaseListRow[] }) {
         <tbody>
           {rows.map((row) => (
             <tr key={row.id}>
-              <td>{row.title}</td>
               <td>
-                <span className={`stage stage-${row.stage.toLowerCase()}`}>{row.stage}</span>
+                <span className="matter-no">{formatMatterNo(row.matterNo)}</span> {row.title}
+              </td>
+              <td>
+                <span className={`stage stage-${row.stage.toLowerCase()}`}>{stageGuide(row.entryType, row.stage).label}</span>
               </td>
               <td>
                 {formatRupees(row.raisedPaise)} of {formatRupees(row.goalAmountPaise)}

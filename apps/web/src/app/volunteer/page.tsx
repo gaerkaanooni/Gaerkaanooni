@@ -26,13 +26,13 @@ export default async function VolunteerPage() {
         no: '01',
         title: 'You choose the matters',
         body:
-          'See each case before you commit. Nothing reaches your desk without your offer being made and confirmed.',
+          'See each matter before you commit. Nothing reaches your desk without your offer being made and confirmed.',
       },
       {
         no: '02',
         title: 'Capacity is a promise we keep',
         body:
-          'Set a concurrent-case limit you can honour alongside your practice. The platform blocks work beyond it.',
+          'Set a limit on how many matters you carry at once, one you can honour alongside your practice. The platform blocks work beyond it.',
       },
       {
         no: '03',
@@ -47,7 +47,7 @@ export default async function VolunteerPage() {
         <h1>Lend your licence to someone&apos;s fair hearing</h1>
         <p className="lede">
           Most people who reach us have a lawful claim and no lawyer. Volunteer lawyers screen urgent
-          matters, offer counsel on funded campaigns, and log every hour toward pro-bono certificates
+          matters, offer your help on funded matters, and log every hour toward pro-bono certificates
           and CSR reports. You set your own capacity. We never assign beyond it.
         </p>
         <div className="principles">
@@ -63,7 +63,7 @@ export default async function VolunteerPage() {
           <Link className="button" href="/login?intent=volunteer">
             Sign in to apply
           </Link>
-          <Link className="ghost" href="/about">
+          <Link className="button ghost" href="/learn/how-a-matter-reaches-court">
             How the platform works
           </Link>
         </div>

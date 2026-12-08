@@ -79,7 +79,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           isAdmin={isAdmin}
           kind={staff ? 'staff' : pub ? 'public' : null}
         />
-        {children}
+        <div id="main" tabIndex={-1} className="main-target">
+          {children}
+        </div>
         <Footer />
       </body>
     </html>

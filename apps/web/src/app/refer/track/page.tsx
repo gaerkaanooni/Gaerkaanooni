@@ -3,9 +3,9 @@ import Link from 'next/link'
 import TrackReferral from '@/components/TrackReferral'
 
 export const metadata: Metadata = {
-  title: 'Track a referral',
+  title: 'Check progress',
   description:
-    'Follow the referral you filed, by reference number alone. No account, no personal data; the number tracks the matter, not the person.',
+    'Follow a matter or referral by reference number alone. No account, no personal data; the number shows progress, never names or details.',
 }
 
 export default async function ReferTrackPage({
@@ -19,18 +19,17 @@ export default async function ReferTrackPage({
 
   return (
     <main className="narrow">
-      <p className="detail-category reveal">Referrals · progress desk</p>
-      <h1 className="reveal d1">Where the matter stands</h1>
+      <h1 className="reveal d1">Check progress</h1>
       <p className="lede reveal d2">
-        You brought someone&apos;s matter to us. Enter the reference number you were given when you filed it, and this
-        page will show how far it has travelled: received, reached out, assisted.
+        Enter the reference number you were given. No account is needed. The number shows progress only, never names
+        or details.
       </p>
       <div className="reveal d3">
-        <TrackReferral initialCode={initialCode} />
+        <TrackReferral initialCode={initialCode} autoCheck />
       </div>
       <p className="muted reveal d4" style={{ marginTop: 22, fontSize: '0.9rem' }}>
-        Lost the number? It was shown when your referral was filed.{' '}
-        <Link href="/submit?for=other">File another referral</Link> if the matter never reached us.
+        Lost the number? It was shown when you sent the matter. If it never reached us,{' '}
+        <Link href="/submit">bring the matter again</Link>.
       </p>
     </main>
   )

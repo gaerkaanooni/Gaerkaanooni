@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server'
 import { prisma, submitUrgent } from '@pil/db'
 import { DomainError } from '@pil/domain'
-import { parseJsonBody, str, nullableStr, bool } from '@/lib/http'
+import { badRequest, parseJsonBody, str, nullableStr, bool } from '@/lib/http'
 import { guardRateLimit } from '@/lib/rateLimit'
 
 export async function POST(request: Request) {
@@ -11,6 +11,9 @@ export async function POST(request: Request) {
   const parsed = await parseJsonBody(request)
   if (!parsed.ok) return parsed.response
   const b = parsed.body
+
+  if (!str(b.whatHappened)) return badRequest('Tell us what is happening')
+  if (!str(b.where)) return badRequest('Tell us where it is happening')
 
   try {
     const c = await submitUrgent(prisma, {

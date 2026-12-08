@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
+import { db } from './helpers'
 
 const validSubmission = {
   entryType: 'funded',
@@ -104,7 +105,7 @@ test('a visitor can back and follow a live campaign from its page', async ({ pag
 
   await page.goto(`/campaigns/${id}`)
   await page.getByLabel(/amount/i).fill('100')
-  await page.getByRole('button', { name: /back this campaign/i }).click()
+  await page.getByRole('button', { name: /pledge ₹100/i }).click()
   await page.getByRole('button', { name: /pay ₹100 securely/i }).click()
   await expect(page.getByText(/thank you/i)).toBeVisible()
 
@@ -118,7 +119,7 @@ test('a pledge is captured end to end and reflected in raised totals', async ({ 
 
   await page.goto(`/campaigns/${id}`)
   await page.getByLabel(/amount/i).fill('100')
-  await page.getByRole('button', { name: /back this campaign/i }).click()
+  await page.getByRole('button', { name: /pledge ₹100/i }).click()
   await page.getByRole('button', { name: /pay ₹100 securely/i }).click()
   await expect(page.getByText(/thank you/i)).toBeVisible()
 
@@ -126,22 +127,81 @@ test('a pledge is captured end to end and reflected in raised totals', async ({ 
   await expect(page.getByLabel('Funding progress').getByText('₹95')).toBeVisible()
 })
 
-test('a visitor can submit a case through the UI', async ({ page }) => {
-  await page.goto('/submit')
-  await page.getByLabel(/title/i).fill('UI submitted campaign')
-  await page.getByLabel(/summary/i).fill('Discriminatory housing rules.')
-  await page.getByLabel(/what happened/i).fill('Housing discrimination in the colony.')
-  await page.getByLabel(/goal/i).fill('25000')
-  await page.getByRole('button', { name: /submit/i }).click()
-  // Success panel copy: kicker "Submission received" + h2 "Your case has been submitted".
-  await expect(page.getByText(/submission received|case has been submitted/i).first()).toBeVisible()
+test.afterAll(async () => {
+  await db.$disconnect()
 })
 
-test('a visitor can file an urgent response intake through the UI', async ({ page }) => {
+async function bringMatter(page: Page, where: string): Promise<string> {
+  await page.goto('/submit')
+  await page.getByLabel(/what happened/i).fill('Our landlord has locked the house and put our things outside.')
+  await page.getByLabel(/where did it happen/i).fill(where)
+  await page.getByLabel(/how can a lawyer reach you/i).fill('9876543210')
+  await page.getByRole('button', { name: /send to our lawyers/i }).click()
+  await expect(page.getByText(/your matter is with our lawyers/i)).toBeVisible()
+  const code = (await page.locator('.reference-number').textContent())?.trim() ?? ''
+  expect(code).toMatch(/^GAER-[A-Z0-9]{4}-[A-Z0-9]{4}$/)
+  return code
+}
+
+test('a visitor can bring a matter through the UI and check its progress', async ({ page }) => {
+  const code = await bringMatter(page, 'Dwarka, Delhi')
+  await page.locator('#main').getByRole('link', { name: /check progress/i }).click()
+  // The link is a full page load: wait for it to finish so the form is hydrated before submitting.
+  await page.waitForURL(/\/refer\/track\?code=/)
+  await expect(page.getByLabel(/your reference number/i)).toHaveValue(code)
+  await page.getByRole('button', { name: /check progress/i }).click()
+
+  // A fresh matter is RECEIVED: every step is listed so the road ahead is visible, and only the first is current.
+  const steps = page.locator('ol.track-steps > li')
+  await expect(steps).toHaveCount(4)
+  for (const label of ['Received', 'A lawyer is reviewing it', 'Accepted', 'Listed for funding']) {
+    await expect(steps.getByRole('heading', { name: label, exact: true })).toBeVisible()
+  }
+  await expect(steps.filter({ has: page.getByRole('heading', { name: 'Received', exact: true }) })).toHaveClass(/\bcurrent\b/)
+  await expect(page.locator('ol.track-steps > li.current')).toHaveCount(1)
+  await expect(page.locator('ol.track-steps > li.reached')).toHaveCount(1)
+})
+
+test('staff screen, prepare and publish a UI-submitted matter entirely through the UI', async ({ page }) => {
+  const title = `Stop the Dwarka eviction ${Date.now()}`
+  const code = await bringMatter(page, 'Dwarka, Delhi')
+  const submission = await db.submission.findUniqueOrThrow({ where: { trackingCode: code } })
+
+  await loginAsStaff(page)
+  await page.goto(`/dashboard/cases/${submission.caseId}`)
+  await expect(page.getByText('Our landlord has locked the house')).toBeVisible()
+
+  await page.getByLabel('There is a claim we can take to court').check()
+  await page.getByLabel('Reason').fill('A claim exists and a court can hear it.')
+  await page.getByRole('button', { name: 'Record review' }).click()
+  await expect(page.getByRole('heading', { name: 'Prepare the public page' })).toBeVisible()
+
+  const deadline = new Date(Date.now() + 14 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10)
+  await page.getByLabel('Public title').fill(title)
+  await page.getByLabel('One-line summary').fill('A family was locked out of their home without notice.')
+  await page.getByLabel('Full story').fill('A public account of what happened and what the court order would change.')
+  await page.getByLabel('Funding goal in rupees').fill('50000')
+  await page.getByLabel('Deadline').fill(deadline)
+  await page.getByRole('button', { name: 'Publish to the docket' }).click()
+  await expect(page.getByRole('heading', { name: 'Prepare the public page' })).toBeHidden()
+
+  await page.goto('/')
+  await expect(page.getByText(title).first()).toBeVisible()
+
+  await page.goto(`/refer/track?code=${code}`)
+  await page.getByRole('button', { name: /check progress/i }).click()
+  await expect(page.getByText('Listed for funding')).toBeVisible()
+  await expect(page.getByRole('link', { name: /public page/i })).toBeVisible()
+})
+
+test('a visitor can file an urgent request through the UI', async ({ page }) => {
   await page.goto('/response')
-  await page.getByLabel(/what happened/i).fill('Imminent demolition of 40 homes.')
-  await page.getByRole('button', { name: /submit/i }).click()
+  await expect(page.getByRole('link', { name: '112' }).first()).toHaveAttribute('href', 'tel:112')
+  await page.getByLabel(/what is happening/i).fill('Imminent demolition of 40 homes.')
+  await page.getByLabel(/^where\?/i).fill('Dwarka, Delhi')
+  await page.getByRole('button', { name: /send for urgent review/i }).click()
   await expect(page.getByText(/request is on the response desk/i)).toBeVisible()
+  await expect(page.getByText(/you did not leave a contact/i)).toBeVisible()
 })
 
 test('the operations dashboard is visible to staff', async ({ page }) => {

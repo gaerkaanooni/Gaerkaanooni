@@ -1,4 +1,6 @@
-const PROCESS = [
+import Term from '@/components/Term'
+
+const PROCESS: { no: string; title: string; body: React.ReactNode }[] = [
   {
     no: '01',
     title: 'Someone raises a matter',
@@ -17,14 +19,19 @@ const PROCESS = [
   {
     no: '04',
     title: 'It goes to court',
-    body: 'Counsel is assigned, the matter is filed, and each hearing is reported on its page until there is an order.',
+    body: (
+      <>
+        A lawyer is assigned, the matter is <Term k="Filing">filed</Term>, and each hearing is reported on its page
+        until there is an order.
+      </>
+    ),
   },
 ]
 
 const MONEY = [
   {
     stat: '95%',
-    label: 'reaches the case',
+    label: 'reaches the matter',
     body: '5% covers the platform and payment processing. It comes out of your pledge, never on top of it.',
   },
   {
@@ -48,7 +55,7 @@ export default function HowItWorks() {
   return (
     <>
       <div className="section-head reveal">
-        <span className="no">§ II</span>
+        <span className="no">§ III</span>
         <h2>How a matter reaches court</h2>
         <span className="line" />
       </div>
@@ -66,13 +73,13 @@ export default function HowItWorks() {
       <aside className="callout reveal">
         <h3>When it cannot wait</h3>
         <p>
-          Evictions, demolitions and unlawful detentions move in hours. The response fund is a standing pool that lets a
+          Evictions, demolitions and unlawful detentions move in hours. The <Term k="Response fund">response fund</Term> is a standing pool that lets a
           lawyer act the same day.
         </p>
       </aside>
 
       <div className="section-head reveal">
-        <span className="no">§ III</span>
+        <span className="no">§ IV</span>
         <h2>Where the money goes</h2>
         <span className="line" />
       </div>

@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import Logo from '@/components/Logo'
+import { GUIDES } from '@/lib/learn'
 
 /**
  * Site footer. Links the core paths and the trust/legal pages so visitors always
@@ -18,16 +19,27 @@ export default function Footer() {
           </span>
           <p>The citizen&rsquo;s court fund. A fair hearing should not depend on what you can afford.</p>
           <p className="footer-note">© {new Date().getFullYear()} Gaerkaanooni · Not legal advice.</p>
+          <p className="footer-note">In immediate danger, call 112. For a free government lawyer, call 15100.</p>
         </div>
 
         <nav className="footer-nav" aria-label="Explore">
           <span className="footer-heading">Explore</span>
           <Link href="/">The docket</Link>
-          <Link href="/submit">Bring a matter</Link>
+          <Link href="/submit">Get help with a matter</Link>
           <Link href="/refer">Refer someone</Link>
-          <Link href="/refer/track">Track a referral</Link>
+          <Link href="/refer/track">Check progress</Link>
           <Link href="/response">Urgent help</Link>
           <Link href="/about">About</Link>
+        </nav>
+
+        <nav className="footer-nav" aria-label="Learn">
+          <span className="footer-heading">Learn</span>
+          {GUIDES.map((g) => (
+            <Link key={g.slug} href={`/learn/${g.slug}`}>
+              {g.title}
+            </Link>
+          ))}
+          <Link href="/learn#words">Words you will see</Link>
         </nav>
 
         <nav className="footer-nav" aria-label="Join">

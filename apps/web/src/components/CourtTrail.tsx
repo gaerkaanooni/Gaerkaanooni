@@ -8,7 +8,7 @@ const dateLabel = (d: Date | null) =>
 export default function CourtTrail({ trail }: { trail: CourtTrailData | null }) {
   if (!trail || !FROM_ASSIGNED.includes(trail.stage)) return null
   const rows: [string, string | null][] = [
-    ['Counsel', trail.counsel.length > 0 ? trail.counsel.join(', ') : null],
+    ['Lawyer', trail.counsel.length > 0 ? trail.counsel.join(', ') : null],
     ['Court', trail.courtName],
     ['Filing reference', trail.filingRef],
     ['Filed on', dateLabel(trail.filedAt)],

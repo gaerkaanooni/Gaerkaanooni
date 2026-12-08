@@ -25,6 +25,7 @@ export default function ShareRow({ title, url }: { title: string; url: string })
 
   return (
     <div className="share-row">
+      <p className="share-line">Most people find a matter because someone they know shared it.</p>
       <span className="share-label">Share this matter</span>
       <a
         className="button ghost"

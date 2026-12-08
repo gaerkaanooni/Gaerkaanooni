@@ -1,3 +1,6 @@
+import Link from 'next/link'
+import Term from '@/components/Term'
+
 export const metadata = {
   title: 'About',
 }
@@ -21,7 +24,7 @@ const PRINCIPLES = [
   {
     no: '04',
     title: 'Updates after every hearing',
-    body: 'Once a case is filed, every hearing is reported on the matter’s page. When a court order is passed, it is published in full.',
+    body: 'Once a matter is filed, every hearing is reported on the matter’s page. When a court order is passed, it is published in full.',
   },
   {
     no: '05',
@@ -30,7 +33,7 @@ const PRINCIPLES = [
   },
   {
     no: '06',
-    title: 'The case outlives the campaign',
+    title: 'The matter outlives the funding',
     body: 'The litigation does not end when funding does. We follow every matter to its close, and we publish the outcome.',
   },
 ]
@@ -51,10 +54,14 @@ export default function AboutPage() {
           <div className="stat">
             <span className="n">Art. 32</span>
             <span className="l">right to move the Supreme Court</span>
+            <span className="stat-plain">
+              Your right to go straight to the Supreme Court when a fundamental right is violated.
+            </span>
           </div>
           <div className="stat">
             <span className="n">Art. 226</span>
             <span className="l">writ jurisdiction of the High Courts</span>
+            <span className="stat-plain">The power of every High Court to order the government to act lawfully.</span>
           </div>
           <div className="stat">
             <span className="n">5%</span>
@@ -65,6 +72,9 @@ export default function AboutPage() {
             <span className="l">refunded if a goal is missed</span>
           </div>
         </div>
+        <p className="stat-words">
+          <Link href="/learn#words">What do these words mean?</Link>
+        </p>
       </section>
 
       <div className="section-head reveal d1">
@@ -78,7 +88,7 @@ export default function AboutPage() {
           Some matters affect many people at once: the pollution of a river, a demolition without notice, a right
           choked for a whole community. Under Article 32 of the Constitution, any person can move the Supreme Court
           directly, and under Article 226, the High Courts can issue writs. This is often called public-interest
-          litigation, and it is one of the most powerful instruments an Indian citizen holds.
+          litigation (<Term k="Public interest litigation (PIL)">PIL</Term>), and it is one of the most powerful instruments an Indian citizen holds.
         </p>
         <p>
           But it is not the only kind of matter that needs help. A fair hearing matters just as much for one person:
@@ -88,7 +98,7 @@ export default function AboutPage() {
         </p>
         <p>
           Whether the matter affects one person or a village, the blocker is often the same: the cost of good lawyering.
-          Drafting a sound petition, engaging counsel, marshalling evidence, paying court fees, and sustaining a matter
+          Drafting a sound petition, engaging a lawyer, marshalling evidence, paying court fees, and sustaining a matter
           through hearings: none of it is cheap, and someone who cannot afford it rarely has a commercial sponsor.
         </p>
         <p>
@@ -108,7 +118,7 @@ export default function AboutPage() {
           <h3>Submission</h3>
           <p>
             A matter comes to us from a citizen, a community, or a volunteer group. We record the facts as submitted,
-            without filtering. The record stays intact even if the case is later rejected.
+            without filtering. The record stays intact even if the matter is later rejected.
           </p>
         </li>
         <li className="reveal d2">
@@ -130,7 +140,7 @@ export default function AboutPage() {
           <span className="step-no">04</span>
           <h3>Filing and advocacy</h3>
           <p>
-            A funded case is assigned to counsel and filed. We track every disbursement (court fees, counsel fees,
+            A funded matter is assigned to a lawyer and filed. We track every disbursement (court fees, lawyer fees,
             expert evidence) and publish updates after each hearing.
           </p>
         </li>
@@ -151,17 +161,17 @@ export default function AboutPage() {
       </div>
       <div className="prose reveal">
         <p>
-          Some harms will not wait for a campaign. An eviction notice, a demolition order, a riverbed being mined before
+          Some harms will not wait for funding. An eviction notice, a demolition order, a riverbed being mined before
           your eyes. These need a lawyer this week, not in forty days. The response fund is a standing pool that lets
-          our lawyers act the same day. It is funded by direct contributions, by a quarter of any campaign surplus, and
+          our lawyers act the same day. It is funded by direct contributions, by a quarter of any surplus, and
           by nothing else. Every draw from the fund is recorded on a public ledger, and each urgent matter gets its own
-          published case page.
+          published matter page.
         </p>
       </div>
 
       <div className="section-head reveal d1">
         <span className="no">§ IV</span>
-        <h2>What we hold sacred</h2>
+        <h2>Rules we do not break</h2>
         <span className="line" />
       </div>
       <div className="principles">
@@ -180,7 +190,7 @@ export default function AboutPage() {
         <p>
           <em>Gaerkaanooni</em> means unlawful. It is what the state does when it demolishes homes without notice,
           detains people without cause, or answers protest with violence. We took the word for it and made it our
-          name. Our answer is the law itself: every case screened by lawyers, every rupee published, every
+          name. Our answer is the law itself: every matter screened by lawyers, every rupee published, every
           matter followed to judgment. They act gaerkaanooni. We go to court.
         </p>
         <a href="/" className="button">

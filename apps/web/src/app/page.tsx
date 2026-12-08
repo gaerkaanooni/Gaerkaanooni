@@ -3,6 +3,7 @@ import CampaignList from '@/components/CampaignList'
 import HowItWorks from '@/components/HowItWorks'
 import LandingBanner from '@/components/LandingBanner'
 import FAQ from '@/components/FAQ'
+import RightsStrip from '@/components/RightsStrip'
 import { isClosing } from '@/lib/matter'
 
 const PAISE = 100
@@ -30,7 +31,9 @@ export default async function Home() {
           <h1>
             They act <em>gaerkaanooni</em>. We go to court.
           </h1>
-          <p className="gloss">gaerkaanooni (ग़ैरक़ानूनी), adj.: unlawful.</p>
+          <p className="gloss">
+            gaerkaanooni (<span lang="hi">ग़ैरक़ानूनी</span>), adj.: unlawful.
+          </p>
           <p className="lede">
             A fair hearing should not depend on what you can afford. Lawyers screen every matter. The public funds it.
             We follow it to judgment and publish where every rupee went.
@@ -67,6 +70,30 @@ export default async function Home() {
         </div>
       </section>
 
+      <section aria-labelledby="doors-heading" className="doors reveal">
+        <h2 id="doors-heading">What do you need?</h2>
+        <ul className="door-grid">
+          <li>
+            <a href="/#docket" className="door">
+              <h3>I want to help</h3>
+              <p>See matters a lawyer has screened and back one. From ₹100.</p>
+            </a>
+          </li>
+          <li>
+            <a href="/submit" className="door">
+              <h3>I need help</h3>
+              <p>Tell us what happened. It costs nothing to ask, and you do not need a lawyer to start.</p>
+            </a>
+          </li>
+          <li>
+            <a href="/response" className="door door-urgent">
+              <h3>It cannot wait</h3>
+              <p>Eviction, demolition or detention in the next few days. Use urgent help.</p>
+            </a>
+          </li>
+        </ul>
+      </section>
+
       <div className="section-head reveal d1">
         <span className="no">§ I</span>
         <h2>The docket</h2>
@@ -76,10 +103,12 @@ export default async function Home() {
       <span id="docket" className="anchor" />
       <CampaignList campaigns={campaigns} />
 
+      <RightsStrip />
+
       <HowItWorks />
 
       <div className="section-head reveal d1">
-        <span className="no">§ IV</span>
+        <span className="no">§ V</span>
         <h2>Speak up for someone else</h2>
         <span className="line" />
       </div>

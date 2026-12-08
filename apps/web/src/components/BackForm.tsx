@@ -34,7 +34,7 @@ function loadRazorpayScript(): Promise<void> {
   })
 }
 
-const inr = (paise: number) => `₹${(paise / 100).toLocaleString('en-IN')}`
+const inr = (paise: number) => `₹${(paise / 100).toLocaleString('en-IN', { maximumFractionDigits: 2 })}`
 
 export default function BackForm({
   campaignId,
@@ -53,6 +53,10 @@ export default function BackForm({
 
   const feePaise = Math.floor((grossPaise * PLATFORM_FEE_PERCENT) / 100)
   const netPaise = grossPaise - feePaise
+
+  const chosenRupees = Number(amount)
+  const chosenPaise = Number.isFinite(chosenRupees) && chosenRupees > 0 ? Math.round(chosenRupees * 100) : 0
+  const chosenFee = Math.floor((chosenPaise * PLATFORM_FEE_PERCENT) / 100)
 
   async function confirmPayment(id: string, payment?: { paymentId: string; signature: string }) {
     const res = await fetch(`/api/campaigns/${campaignId}/back/confirm`, {
@@ -144,7 +148,7 @@ export default function BackForm({
     return (
       <div className="checkout">
         <p className="checkout-title">Pledging opens soon</p>
-        <p>We are not taking payments yet. Follow this matter to keep it on your docket, and check back here.</p>
+        <p>We are not taking payments yet. Follow this matter to keep it on your list, and check back here.</p>
       </div>
     )
   }
@@ -163,7 +167,7 @@ export default function BackForm({
             <span>− {inr(feePaise)}</span>
           </div>
           <div className="checkout-row net">
-            <span>Reaches the case</span>
+            <span>Reaches the matter</span>
             <strong>{inr(netPaise)}</strong>
           </div>
         </div>
@@ -235,7 +239,7 @@ export default function BackForm({
             <strong>{method}</strong>
           </div>
           <div className="receipt-row">
-            <span>Reaches the case</span>
+            <span>Reaches the matter</span>
             <strong>{inr(netPaise)}</strong>
           </div>
         </div>
@@ -244,9 +248,9 @@ export default function BackForm({
           the deadline, your pledge is refunded in full.
         </p>
         <div className="cta-row">
-          <Link href="/my">View your docket →</Link>
+          <Link href="/my">View your pledges</Link>
           <button type="button" className="ghost" onClick={reset}>
-            Back another case
+            Back another matter
           </button>
         </div>
       </div>
@@ -255,9 +259,6 @@ export default function BackForm({
 
   return (
     <form onSubmit={submit}>
-      <div className="back-head">
-        <p className="back-title">Back this matter</p>
-      </div>
       <div className="quick-amounts">
         {QUICK_AMOUNTS.map((amt) => (
           <button
@@ -271,6 +272,11 @@ export default function BackForm({
           </button>
         ))}
       </div>
+      <p className="split-line" aria-live="polite">
+        {chosenPaise > 0
+          ? `${inr(chosenPaise - chosenFee)} reaches the matter. ${inr(chosenFee)} covers the platform and payment processing.`
+          : ''}
+      </p>
       <label htmlFor="amount">Or enter an amount (₹)</label>
       <input
         id="amount"
@@ -284,11 +290,11 @@ export default function BackForm({
       />
       {mode === 'stub' && <p className="sandbox-note">Sandbox mode: no real money moves.</p>}
       <button type="submit" disabled={busy}>
-        {busy ? 'Contacting…' : 'Back this campaign'}
+        {busy ? 'Contacting…' : chosenPaise > 0 ? `Pledge ${inr(chosenPaise)}` : 'Choose an amount'}
       </button>
       <p className="back-reassure">
-        You are charged today. If this matter misses its goal by the deadline, your pledge is refunded in full. 95% of
-        what you give reaches the case.{' '}
+        You are charged when you pledge. If this matter misses its goal by the deadline, your pledge is refunded in full.
+        5% comes out of your pledge; 95% reaches the matter.{' '}
         <Link href="/legal/terms">
           Terms
         </Link>

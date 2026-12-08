@@ -65,7 +65,10 @@ test('a verified intake parks as AWAITING_FUNDS when the fund is empty', async (
 
     await loginAsStaff(page)
     await page.goto('/dashboard')
-    await expect(page.getByText(/awaiting/i).first()).toBeVisible()
+    // Stage labels are plain words from stageGuide: AWAITING_FUNDS on the dispatched track reads "Waiting for funds".
+    const row = page.getByRole('row').filter({ hasText: 'Urgent response matter' }).filter({ hasText: 'Waiting for funds' })
+    await expect(row.first()).toBeVisible()
+    await expect(row.first().getByRole('cell', { name: 'Waiting for funds', exact: true })).toBeVisible()
   })
 })
 

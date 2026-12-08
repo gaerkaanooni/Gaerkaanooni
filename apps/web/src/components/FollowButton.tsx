@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { track } from '@/lib/analytics'
 
 /**
- * Follow a campaign for update notifications. Uses a persistent button with
+ * Follow a matter.  Uses a persistent button with
  * `aria-pressed` plus an `aria-live` region so screen readers hear the state
  * change ("Following" / "Follow").
  */
@@ -29,9 +29,11 @@ export default function FollowButton({ campaignId }: { campaignId: string }) {
   }
 
   return (
-    <div>
+    <div className="follow-panel">
+      <p className="follow-line">Not ready to pledge? Follow this matter. It is free.</p>
       <button
         type="button"
+        className="ghost"
         aria-pressed={followed}
         onClick={() => void follow()}
         disabled={busy || followed}

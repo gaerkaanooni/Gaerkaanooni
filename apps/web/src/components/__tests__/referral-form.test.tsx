@@ -63,8 +63,8 @@ describe('IntakeForm (referral mode)', () => {
     renderOther()
     await userEvent.type(screen.getByLabelText(/who needs a fair hearing/i), 'Meena')
     await userEvent.type(screen.getByLabelText(/what happened/i), 'Denied a school seat.')
-    await userEvent.selectOptions(screen.getByLabelText(/category/i), 'EDUCATION')
-    await userEvent.type(screen.getByLabelText(/region \/ city/i), 'Delhi')
+    await userEvent.selectOptions(screen.getByLabelText(/what kind of matter/i), 'EDUCATION')
+    await userEvent.type(screen.getByLabelText(/where did it happen/i), 'Delhi')
     await userEvent.type(screen.getByLabelText(/your name/i), 'Ravi')
     await userEvent.click(screen.getByRole('button', { name: /send this referral/i }))
 

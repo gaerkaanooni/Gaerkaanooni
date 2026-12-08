@@ -8,12 +8,12 @@ describe('TrackReferral', () => {
     vi.clearAllMocks()
   })
 
-  it('demands the full docket number before calling the API', async () => {
+  it('demands the full reference number before calling the API', async () => {
     const fetchMock = vi.fn()
     vi.stubGlobal('fetch', fetchMock)
     render(<TrackReferral />)
     await userEvent.type(screen.getByLabelText(/reference number/i), 'GAER')
-    await userEvent.click(screen.getByRole('button', { name: /track my referral/i }))
+    await userEvent.click(screen.getByRole('button', { name: /check progress/i }))
     expect(await screen.findByText(/full reference number/i)).toBeInTheDocument()
     expect(fetchMock).not.toHaveBeenCalled()
   })
@@ -29,9 +29,9 @@ describe('TrackReferral', () => {
       ),
     )
     render(<TrackReferral initialCode="gaer-abcd-2345" />)
-    await userEvent.click(screen.getByRole('button', { name: /track my referral/i }))
+    await userEvent.click(screen.getByRole('button', { name: /check progress/i }))
 
-    expect(await screen.findByText(/Docket № GAER-ABCD-2345/i)).toBeInTheDocument()
+    expect(await screen.findByText(/Reference number GAER-ABCD-2345/i)).toBeInTheDocument()
     expect(screen.getByText('Received')).toBeInTheDocument()
     expect(screen.getByText('Reached out')).toBeInTheDocument()
     expect(screen.getByText('Assisted')).toBeInTheDocument()
@@ -47,8 +47,44 @@ describe('TrackReferral', () => {
     )
     render(<TrackReferral />)
     await userEvent.type(screen.getByLabelText(/reference number/i), 'GAER-WXYZ-6789')
-    await userEvent.click(screen.getByRole('button', { name: /track my referral/i }))
+    await userEvent.click(screen.getByRole('button', { name: /check progress/i }))
     expect(await screen.findByText(/No match/i)).toBeInTheDocument()
     expect(screen.queryByText(/Received/)).not.toBeInTheDocument()
+  })
+
+  it('shows the four matter steps and a link to the public page once listed', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue(
+        new Response(
+          JSON.stringify({ kind: 'matter', status: 'LISTED', createdAt: '2026-08-20T00:00:00.000Z', publicId: 'case_1' }),
+          { status: 200 },
+        ),
+      ),
+    )
+    render(<TrackReferral initialCode="GAER-ABCD-2345" />)
+    expect(screen.getByLabelText(/reference number/i)).toHaveValue('GAER-ABCD-2345')
+    await userEvent.click(screen.getByRole('button', { name: /check progress/i }))
+
+    expect(await screen.findByText('A lawyer is reviewing it')).toBeInTheDocument()
+    expect(screen.getByText('Accepted')).toBeInTheDocument()
+    expect(screen.getByText('Listed for funding')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /public page/i })).toHaveAttribute('href', '/campaigns/case_1')
+  })
+
+  it('points a matter that was not taken to free legal aid', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue(
+        new Response(
+          JSON.stringify({ kind: 'matter', status: 'NOT_TAKEN', createdAt: '2026-08-20T00:00:00.000Z', publicId: null }),
+          { status: 200 },
+        ),
+      ),
+    )
+    render(<TrackReferral initialCode="GAER-ABCD-2345" />)
+    await userEvent.click(screen.getByRole('button', { name: /check progress/i }))
+    expect(await screen.findByText(/not a matter we can take to court/i)).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: '15100' })).toHaveAttribute('href', 'tel:15100')
   })
 })

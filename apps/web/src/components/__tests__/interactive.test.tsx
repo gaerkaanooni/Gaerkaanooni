@@ -15,13 +15,23 @@ describe('BackForm', () => {
     expect(screen.queryByLabelText(/amount/i)).not.toBeInTheDocument()
   })
 
+  it('names the button for the chosen amount and shows the live split', async () => {
+    render(<BackForm campaignId="c1" mode="stub" />)
+    expect(screen.getByRole('button', { name: 'Choose an amount' })).toBeInTheDocument()
+    await userEvent.type(screen.getByLabelText(/amount/i), '1000')
+    expect(screen.getByRole('button', { name: 'Pledge ₹1,000' })).toBeInTheDocument()
+    expect(
+      screen.getByText('₹950 reaches the matter. ₹50 covers the platform and payment processing.'),
+    ).toBeInTheDocument()
+  })
+
   it('rejects an empty or non-positive amount', async () => {
     render(<BackForm campaignId="c1" mode="stub" />)
-    await userEvent.click(screen.getByRole('button', { name: /back/i }))
+    await userEvent.click(screen.getByRole('button', { name: /pledge|choose an amount/i }))
     expect(await screen.findByRole('alert')).toHaveTextContent(/positive amount/i)
 
     await userEvent.type(screen.getByLabelText(/amount/i), '0')
-    await userEvent.click(screen.getByRole('button', { name: /back/i }))
+    await userEvent.click(screen.getByRole('button', { name: /pledge|choose an amount/i }))
     expect(await screen.findByRole('alert')).toHaveTextContent(/positive amount/i)
   })
 
@@ -36,7 +46,7 @@ describe('BackForm', () => {
 
     render(<BackForm campaignId="c1" mode="stub" />)
     await userEvent.type(screen.getByLabelText(/amount/i), '100')
-    await userEvent.click(screen.getByRole('button', { name: /back/i }))
+    await userEvent.click(screen.getByRole('button', { name: /pledge|choose an amount/i }))
 
     await waitFor(() =>
       expect(fetchMock).toHaveBeenCalledWith(
@@ -49,7 +59,7 @@ describe('BackForm', () => {
     )
 
     expect(await screen.findByRole('button', { name: /pay ₹100/i })).toBeInTheDocument()
-    expect(screen.getByText(/reaches the case/i)).toBeInTheDocument()
+    expect(screen.getByText(/reaches the matter/i)).toBeInTheDocument()
     await userEvent.click(screen.getByRole('button', { name: /pay ₹100/i }))
 
     await waitFor(
@@ -68,7 +78,7 @@ describe('BackForm', () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(null, { status: 500 })))
     render(<BackForm campaignId="c1" mode="stub" />)
     await userEvent.type(screen.getByLabelText(/amount/i), '50')
-    await userEvent.click(screen.getByRole('button', { name: /back/i }))
+    await userEvent.click(screen.getByRole('button', { name: /pledge|choose an amount/i }))
     expect(await screen.findByRole('alert')).toHaveTextContent(/something went wrong/i)
   })
 })
@@ -88,6 +98,7 @@ describe('FollowButton', () => {
       ),
     )
     expect(await screen.findByText('Following')).toBeInTheDocument()
+    expect(screen.getByText('Not ready to pledge? Follow this matter. It is free.')).toBeInTheDocument()
   })
 
   it('reports a failure to follow', async () => {

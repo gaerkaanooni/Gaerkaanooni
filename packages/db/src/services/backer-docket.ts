@@ -14,6 +14,8 @@ import type { PrismaClient } from '@prisma/client'
 export interface BackerPledge {
   id: string
   caseId: string
+  caseMatterNo: number
+  caseEntryType: 'FUNDED' | 'DISPATCHED'
   caseTitle: string
   caseRegion: string | null
   caseStage: string
@@ -32,6 +34,8 @@ export interface BackerPledge {
 
 export interface FollowedCase {
   id: string
+  matterNo: number
+  entryType: 'FUNDED' | 'DISPATCHED'
   title: string
   region: string | null
   stage: string
@@ -95,6 +99,8 @@ export async function getBackerDocket(db: PrismaClient, input: { userId: string 
   const pledges: BackerPledge[] = contributions.map((c) => ({
     id: c.id,
     caseId: c.caseId,
+    caseMatterNo: c.case.matterNo,
+    caseEntryType: c.case.entryType,
     caseTitle: c.case.title,
     caseRegion: c.case.region,
     caseStage: c.case.stage,
@@ -113,6 +119,8 @@ export async function getBackerDocket(db: PrismaClient, input: { userId: string 
 
   const followed: FollowedCase[] = follows.map((f) => ({
     id: f.caseId,
+    matterNo: f.case.matterNo,
+    entryType: f.case.entryType,
     title: f.case.title,
     region: f.case.region,
     stage: f.case.stage,

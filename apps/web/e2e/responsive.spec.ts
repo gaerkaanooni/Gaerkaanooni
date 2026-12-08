@@ -13,11 +13,11 @@ test.describe('navigation responsiveness', () => {
     const nav = primaryNav(page)
     const toggle = page.getByRole('button', { name: /open menu/i })
     await expect(toggle).toBeVisible()
-    await expect(nav.getByRole('link', { name: /bring a matter/i })).not.toBeVisible()
+    await expect(nav.getByRole('link', { name: /get help/i })).not.toBeVisible()
 
     await toggle.click()
     await expect(page.getByRole('button', { name: /close menu/i })).toBeVisible()
-    await expect(nav.getByRole('link', { name: /bring a matter/i })).toBeVisible()
+    await expect(nav.getByRole('link', { name: /get help/i })).toBeVisible()
     await expect(nav.getByRole('link', { name: /volunteer/i })).toBeVisible()
     await expect(nav.getByRole('link', { name: /urgent help/i })).toBeVisible()
     await expect(nav.getByRole('link', { name: /about/i })).toBeVisible()
@@ -33,7 +33,7 @@ test.describe('navigation responsiveness', () => {
 
     const nav = primaryNav(page)
     await expect(page.getByRole('button', { name: /open menu/i })).not.toBeVisible()
-    const submit = nav.getByRole('link', { name: /bring a matter/i })
+    const submit = nav.getByRole('link', { name: /get help/i })
     const volunteer = nav.getByRole('link', { name: /volunteer/i })
     await expect(submit).toBeVisible()
     await expect(volunteer).toBeVisible()

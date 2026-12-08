@@ -101,7 +101,7 @@ export async function assignCounsel(db: PrismaClient, input: { caseId: string; a
     to: 'ASSIGNED',
     auditAction: 'case.assigned',
     auditReason: 'Counsel assigned to the funded case',
-    updateTitle: 'Counsel assigned',
+    updateTitle: 'Lawyer assigned',
     updateBody: 'A volunteer lawyer has taken on this matter and will prepare the filing.',
     precheck: async (tx) => {
       const primary = await tx.assignment.count({

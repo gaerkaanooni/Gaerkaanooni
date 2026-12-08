@@ -5,6 +5,7 @@ import { getCaseLedger, getCourtTrail, prisma } from '@pil/db'
 import CaseDocuments from '@/components/CaseDocuments'
 import CaseProgressPanel from '@/components/CaseProgressPanel'
 import DisbursementPanel from '@/components/DisbursementPanel'
+import ScreenPublishPanel from '@/components/ScreenPublishPanel'
 
 export const dynamic = 'force-dynamic'
 
@@ -19,13 +20,27 @@ export default async function CaseDocumentsPage({ params }: Props) {
   const { id } = await params
   const caseRec = await prisma.case.findUnique({
     where: { id },
-    select: { id: true, title: true, stage: true, entryType: true },
+    select: {
+      id: true,
+      title: true,
+      stage: true,
+      entryType: true,
+      category: true,
+      region: true,
+      submission: {
+        select: { whatHappened: true, where: true, applicantName: true, isAnonymous: true, contact: true, trackingCode: true },
+      },
+    },
   })
   if (!caseRec) redirect('/dashboard')
 
   const role = session.role as Role
   const isFunded = caseRec.entryType === 'FUNDED'
   const canDisburse = isFunded && canPerform(role, 'case.disburse')
+  const canScreen = canPerform(role, 'case.screen')
+  const canPublish = canPerform(role, 'case.publish')
+  const showScreenPublish =
+    isFunded && ['SUBMITTED', 'SCREENING', 'APPROVED'].includes(caseRec.stage) && (canScreen || canPublish)
   const trail = isFunded ? await getCourtTrail(prisma, caseRec.id) : null
   const ledger = canDisburse ? await getCaseLedger(prisma, caseRec.id) : null
   const payees = ledger
@@ -41,6 +56,18 @@ export default async function CaseDocumentsPage({ params }: Props) {
         Progress through court, money released, and confidential filings for this matter. Files live
         in private storage; only signed-in staff can list or download them.
       </p>
+      {showScreenPublish && (
+        <ScreenPublishPanel
+          caseId={caseRec.id}
+          staffId={session.userId}
+          stage={caseRec.stage}
+          canScreen={canScreen}
+          canPublish={canPublish}
+          submission={caseRec.submission}
+          category={caseRec.category}
+          region={caseRec.region}
+        />
+      )}
       {trail && (
         <CaseProgressPanel
           caseId={caseRec.id}

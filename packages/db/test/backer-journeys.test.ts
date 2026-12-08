@@ -70,6 +70,8 @@ describe('getBackerDocket', () => {
     expect(p.netToCasePaise).toBe(9_500)
     expect(p.caseTitle).toBe('Yamuna pollution')
     expect(p.caseStage).toBe('LIVE')
+    expect(p.caseEntryType).toBe('FUNDED')
+    expect(p.caseMatterNo).toBe((await db.case.findUniqueOrThrow({ where: { id: c.id } })).matterNo)
     expect(p.caseIsPublic).toBe(true)
 
     // Totals: pledged gross (not refunded) and captured net.
@@ -99,6 +101,8 @@ describe('getBackerDocket', () => {
     expect(docket.followed).toHaveLength(1)
     expect(docket.followed[0]?.id).toBe(c.id)
     expect(docket.followed[0]?.stage).toBe('LIVE')
+    expect(docket.followed[0]?.entryType).toBe('FUNDED')
+    expect(docket.followed[0]?.matterNo).toBeGreaterThan(0)
     expect(docket.pledges).toHaveLength(0)
   })
 })

@@ -142,7 +142,7 @@ export async function backAndConfirm(
 
 /** Submit an urgent intake through the public API. */
 export async function submitUrgentViaApi(request: APIRequestContext, whatHappened: string): Promise<string> {
-  const res = await request.post('/api/response-intake', { data: { whatHappened } })
+  const res = await request.post('/api/response-intake', { data: { whatHappened, where: 'Delhi' } })
   expect(res.status()).toBe(201)
   const { id } = await res.json()
   return id
