@@ -48,3 +48,10 @@ export {
 export { createAuditEntry, requiresSignOff, type AuditEntry } from './audit'
 export { isCategory, categoryLabel, VALID_CATEGORIES, CATEGORY_LABELS, type CategoryName } from './categories'
 export { assertRole, canPerform, STAFF_ROLES, type Action, type Role } from './roles'
+export {
+  stageGuide,
+  roadIndex,
+  formatMatterNo,
+  MATTER_ROAD,
+  type StageGuide,
+} from './stage-guide'

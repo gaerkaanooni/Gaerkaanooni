@@ -161,6 +161,8 @@ model Volunteer {
 
 model Case {
   id            String     @id @default(cuid())
+  // Human-facing matter number: unique, stable, sequential. Shown as "№ 0042".
+  matterNo      Int        @unique @default(autoincrement())
   entryType     EntryType
   title         String
   summary       String
@@ -210,6 +212,9 @@ model Submission {
   contact       String?
   onBehalfOf    String?
   isAnonymous   Boolean  @default(false)
+  // Public handle so the person who brought the matter can follow its review
+  // with no account. Tracks the matter, never the person.
+  trackingCode  String?  @unique
   createdAt     DateTime @default(now())
 }
 
