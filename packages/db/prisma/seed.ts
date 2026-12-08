@@ -324,7 +324,7 @@ async function seedLawyerApplications() {
     region: 'Kochi',
     capacityLimit: 3,
     motivation:
-      'Two decades of watching tenants lose hearings they could have won with counsel. I can carry two matters alongside my practice.',
+      'Two decades of watching tenants lose hearings they could have won with a lawyer. I can carry two matters alongside my practice.',
   })
   await submitLawyerApplication(db, {
     email: 'd.singh@example.com',

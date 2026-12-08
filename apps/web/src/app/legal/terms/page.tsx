@@ -44,7 +44,7 @@ export default function TermsPage() {
         <h3>We are not your lawyer</h3>
         <p>
           Gaerkaanooni funds litigation and publishes progress. It does not provide legal advice, and using the
-          platform does not create a lawyer-client relationship. If a funded matter is assigned counsel, that
+          platform does not create a lawyer-client relationship. If a funded matter is assigned a lawyer, that
           relationship is between you and them.
         </p>
 

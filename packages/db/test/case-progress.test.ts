@@ -69,7 +69,7 @@ describe('court lifecycle', () => {
   it('refuses assignCounsel without an active primary assignment', async () => {
     const c = await makeCase()
     await expect(assignCounsel(db, { caseId: c.id, actorId: 'l1' })).rejects.toThrow(
-      'Approve a volunteer lawyer for this matter before marking counsel assigned',
+      'Approve a volunteer lawyer for this matter before marking a lawyer assigned',
     )
     expect((await db.case.findUnique({ where: { id: c.id } }))?.stage).toBe('FUNDED')
   })
@@ -92,7 +92,7 @@ describe('court lifecycle', () => {
     const a = await db.assignment.create({ data: { caseId: c.id, volunteerId: vol.id, kind: 'SUPPORT', status: 'ACTIVE' } })
 
     await expect(assignCounsel(db, { caseId: c.id, actorId: 'l1' })).rejects.toThrow(
-      'Approve a volunteer lawyer for this matter before marking counsel assigned',
+      'Approve a volunteer lawyer for this matter before marking a lawyer assigned',
     )
     expect((await db.case.findUnique({ where: { id: c.id } }))?.stage).toBe('FUNDED')
     expect((await db.assignment.findUnique({ where: { id: a.id } }))?.kind).toBe('SUPPORT')

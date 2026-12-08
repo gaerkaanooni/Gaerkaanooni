@@ -216,6 +216,28 @@ export const GUIDES: Guide[] = [
   },
 ]
 
+/** Guides that describe only how this platform works. They make no legal claim, so they need no lawyer's sign-off. */
+const PROCESS_GUIDES = new Set(['how-a-matter-reaches-court'])
+
+/**
+ * Whether a guide may be shown to the public. Legal content stays hidden in
+ * production until a practising lawyer has signed it off (`reviewed: true`).
+ * Outside production every guide shows, with a draft banner, so it can be read
+ * and reviewed. SHOW_DRAFT_GUIDES=1 shows drafts in production (preview deploys).
+ */
+export function isGuidePublished(guide: Guide): boolean {
+  if (guide.reviewed || PROCESS_GUIDES.has(guide.slug)) return true
+  return process.env.NODE_ENV !== 'production' || process.env.SHOW_DRAFT_GUIDES === '1'
+}
+
+export function publishedGuides(): Guide[] {
+  return GUIDES.filter(isGuidePublished)
+}
+
+export function needsLegalReview(guide: Guide): boolean {
+  return !guide.reviewed && !PROCESS_GUIDES.has(guide.slug)
+}
+
 export function getGuide(slug: string): Guide | undefined {
   return GUIDES.find((g) => g.slug === slug)
 }

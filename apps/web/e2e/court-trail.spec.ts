@@ -57,7 +57,7 @@ test('a funded matter is taken to court and its money is accounted for in public
   const money = admin.locator('section.staff-panel', { has: admin.getByRole('heading', { name: 'Money' }) })
   await expect(progress.locator('.stage')).toHaveText('Funded')
 
-  await progress.getByRole('button', { name: 'Mark counsel assigned' }).click()
+  await progress.getByRole('button', { name: 'Mark lawyer assigned' }).click()
   await expect(progress.locator('.stage')).toHaveText('Lawyer assigned')
   await expect(progress).toContainText(counselName)
   expect((await db.assignment.findUnique({ where: { id: assignment.id } }))?.kind).toBe('PRIMARY')

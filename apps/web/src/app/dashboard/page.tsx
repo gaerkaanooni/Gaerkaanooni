@@ -45,6 +45,9 @@ export default async function DashboardPage() {
   return (
     <main>
       <h1>Operations dashboard</h1>
+      <p className="muted">
+        Signed in as {session.name ?? session.email}. <a href="/dashboard/account">Your account and password</a>
+      </p>
       <DashboardKpis finance={finances} stages={stages} />
       <section aria-label="Finances">
         <h2>Finances</h2>

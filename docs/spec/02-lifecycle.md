@@ -75,7 +75,7 @@ one transaction that changes the stage, writes an audit row and posts a public u
 
 | Step | Edge | Precondition | Who |
 |---|---|---|---|
-| Counsel assigned | `FUNDED -> ASSIGNED` | An active lawyer assignment; the earliest becomes primary counsel | LAWYER, ADMIN |
+| Lawyer assigned | `FUNDED -> ASSIGNED` | An active lawyer assignment; the earliest becomes the lead lawyer | LAWYER, ADMIN |
 | Filed | `ASSIGNED -> FILED` | Court name and filing reference | LAWYER, ADMIN |
 | Hearings under way | `FILED -> IN_PROGRESS` | A note for the public update | LAWYER, ADMIN |
 | Resolved | `IN_PROGRESS -> RESOLVED` | Outcome summary (20+ characters) | LAWYER, ADMIN |

@@ -2,7 +2,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import type { PrismaClient } from '@prisma/client'
 import { DomainError } from '@pil/domain'
 import { getTestDb, resetDb } from '@pil/testkit'
-import { registerUser, setRole, verifyCredentials } from '../src/services/auth'
+import { changePassword, registerUser, setRole, verifyCredentials } from '../src/services/auth'
 
 let db: PrismaClient
 
@@ -58,5 +58,31 @@ describe('setRole', () => {
     const user = await registerUser(db, { email: 'x@example.com', password: 'long-enough-pass' })
     await expect(setRole(db, { userId: user.id, role: 'SUPERUSER' as never, actorId: 'admin' })).rejects.toThrow(DomainError)
     await expect(setRole(db, { userId: 'nope', role: 'ADMIN', actorId: 'admin' })).rejects.toThrow(DomainError)
+  })
+})
+
+describe('changePassword', () => {
+  it('replaces the password when the current one is right, and records an audit entry', async () => {
+    const user = await registerUser(db, { email: 'staff-pw@example.com', password: 'first-password-1' })
+    await changePassword(db, { userId: user.id, currentPassword: 'first-password-1', newPassword: 'second-password-2' })
+    expect(await verifyCredentials(db, 'staff-pw@example.com', 'first-password-1')).toBeNull()
+    expect(await verifyCredentials(db, 'staff-pw@example.com', 'second-password-2')).not.toBeNull()
+    const audit = await db.auditLog.findFirst({ where: { action: 'user.password-changed', actorId: user.id } })
+    expect(audit).not.toBeNull()
+    expect(JSON.stringify(audit)).not.toContain('second-password-2')
+  })
+
+  it('refuses a wrong current password, a short one, and an unchanged one', async () => {
+    const user = await registerUser(db, { email: 'staff-pw2@example.com', password: 'first-password-1' })
+    await expect(
+      changePassword(db, { userId: user.id, currentPassword: 'not-it', newPassword: 'second-password-2' }),
+    ).rejects.toThrow('The current password is not correct')
+    await expect(
+      changePassword(db, { userId: user.id, currentPassword: 'first-password-1', newPassword: 'short' }),
+    ).rejects.toThrow('at least 10 characters')
+    await expect(
+      changePassword(db, { userId: user.id, currentPassword: 'first-password-1', newPassword: 'first-password-1' }),
+    ).rejects.toThrow('must be different')
+    expect(await verifyCredentials(db, 'staff-pw2@example.com', 'first-password-1')).not.toBeNull()
   })
 })

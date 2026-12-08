@@ -65,3 +65,44 @@ export async function setRole(db: PrismaClient, input: { userId: string; role: R
   })
   return updated
 }
+
+export const MIN_STAFF_PASSWORD_LENGTH = 10
+
+/** Shared rule for a new staff password; throws a DomainError that can be shown to the person. */
+export function assertAcceptableNewPassword(currentPassword: string, newPassword: string): void {
+  if (typeof newPassword !== 'string' || newPassword.length < MIN_STAFF_PASSWORD_LENGTH) {
+    throw new DomainError(`The new password must be at least ${MIN_STAFF_PASSWORD_LENGTH} characters`)
+  }
+  if (newPassword === currentPassword) {
+    throw new DomainError('The new password must be different from the current one')
+  }
+}
+
+/**
+ * Change a password stored on the Prisma User row (offline mode; with Supabase
+ * the password lives there instead). The current password must match.
+ */
+export async function changePassword(
+  db: PrismaClient,
+  input: { userId: string; currentPassword: string; newPassword: string },
+) {
+  const user = await db.user.findUnique({ where: { id: input.userId } })
+  if (!user || !user.passwordHash) throw new DomainError('The current password is not correct')
+  const ok = await bcrypt.compare(input.currentPassword, user.passwordHash)
+  if (!ok) throw new DomainError('The current password is not correct')
+  assertAcceptableNewPassword(input.currentPassword, input.newPassword)
+
+  const passwordHash = await bcrypt.hash(input.newPassword, ROUNDS)
+  await db.user.update({ where: { id: user.id }, data: { passwordHash } })
+  await recordPasswordChange(db, { userId: user.id, email: user.email })
+}
+
+/** Audit entry for a password change. Never records the password itself. */
+export async function recordPasswordChange(db: PrismaClient, input: { userId: string; email: string }) {
+  await writeAudit(db, {
+    action: 'user.password-changed',
+    actorId: input.userId,
+    caseId: null,
+    reason: `Password changed by ${input.email}`,
+  })
+}

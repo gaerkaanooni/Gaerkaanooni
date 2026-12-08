@@ -15,7 +15,7 @@ export type DisbursementCategoryName = 'COURT_FEE' | 'LAWYER_DISBURSEMENT' | 'FI
 
 const CATEGORY_WORDS: Record<DisbursementCategoryName, string> = {
   COURT_FEE: 'court fee',
-  LAWYER_DISBURSEMENT: 'counsel expenses',
+  LAWYER_DISBURSEMENT: "lawyer's expenses",
   FILING: 'filing costs',
   MISC: 'other costs',
 }
@@ -100,7 +100,7 @@ export async function assignCounsel(db: PrismaClient, input: { caseId: string; a
     actorId: input.actorId,
     to: 'ASSIGNED',
     auditAction: 'case.assigned',
-    auditReason: 'Counsel assigned to the funded case',
+    auditReason: 'Lawyer assigned to the funded matter',
     updateTitle: 'Lawyer assigned',
     updateBody: 'A volunteer lawyer has taken on this matter and will prepare the filing.',
     precheck: async (tx) => {
@@ -109,13 +109,13 @@ export async function assignCounsel(db: PrismaClient, input: { caseId: string; a
       })
       if (primary > 0) return
       // Approved volunteer requests start as SUPPORT. The longest-standing active
-      // lawyer on the matter becomes its primary counsel at this step.
+      // lawyer on the matter becomes its lead lawyer at this step.
       const lead = await tx.assignment.findFirst({
         where: { caseId: input.caseId, status: 'ACTIVE', volunteer: { role: 'LAWYER' } },
         orderBy: { assignedAt: 'asc' },
       })
       if (!lead) {
-        throw new DomainError('Approve a volunteer lawyer for this matter before marking counsel assigned')
+        throw new DomainError('Approve a volunteer lawyer for this matter before marking a lawyer assigned')
       }
       await tx.assignment.update({ where: { id: lead.id }, data: { kind: 'PRIMARY' } })
     },

@@ -56,7 +56,7 @@ export default function VolunteerWorkspace({
   return (
     <>
       <p className="detail-category reveal">Pro bono · volunteer panel</p>
-      <h1>Welcome, {profile.name?.split(' ')[0] ?? 'counsel'}</h1>
+      <h1>{profile.name ? `Welcome, ${profile.name.split(' ')[0]}` : 'Welcome'}</h1>
 
       <section aria-label="Your commitment" className="vol-card">
         <div className="vol-strip">

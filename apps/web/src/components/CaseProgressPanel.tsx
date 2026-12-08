@@ -85,9 +85,9 @@ export default function CaseProgressPanel({
 
       {canAdvance && trail.stage === 'FUNDED' && (
         <form className="staff-form" onSubmit={(e) => advance(e, { to: 'ASSIGNED' })}>
-          <p>A volunteer lawyer must be approved for this matter first. The first approved lawyer becomes primary counsel.</p>
+          <p>A volunteer lawyer must be approved for this matter first. The first approved lawyer becomes the lead lawyer.</p>
           <button type="submit" disabled={busy}>
-            Mark counsel assigned
+            Mark lawyer assigned
           </button>
         </form>
       )}

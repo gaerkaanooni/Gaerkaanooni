@@ -1,5 +1,7 @@
 import Link from 'next/link'
-import { GUIDES } from '@/lib/learn'
+import { GUIDES, publishedGuides } from '@/lib/learn'
+
+const GUIDE_COUNT = GUIDES.length
 import { GLOSSARY } from '@/lib/glossary'
 
 export const metadata = {
@@ -17,7 +19,7 @@ export default function LearnPage() {
       </section>
 
       <ul className="guide-grid">
-        {GUIDES.map((g) => (
+        {publishedGuides().map((g) => (
           <li key={g.slug}>
             <Link href={`/learn/${g.slug}`} className="guide-card">
               <span className="guide-min">{g.minutes} min read</span>
@@ -27,6 +29,13 @@ export default function LearnPage() {
           </li>
         ))}
       </ul>
+
+      {publishedGuides().length < GUIDE_COUNT && (
+        <p className="muted" role="note">
+          More guides, on free legal aid, demolition and arrest, are being reviewed by a practising lawyer and will be
+          published here. For a free government lawyer now, call <a href="tel:15100">15100</a>.
+        </p>
+      )}
 
       <span id="words" className="anchor" />
       <section aria-labelledby="words-heading" className="glossary">

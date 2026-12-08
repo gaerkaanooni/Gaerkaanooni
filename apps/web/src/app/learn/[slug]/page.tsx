@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { GUIDES, LAST_CHECKED, NOT_LEGAL_ADVICE, REVIEWER, getGuide } from '@/lib/learn'
+import { GUIDES, LAST_CHECKED, NOT_LEGAL_ADVICE, REVIEWER, getGuide, isGuidePublished, needsLegalReview } from '@/lib/learn'
 
 export function generateStaticParams() {
   return GUIDES.map((g) => ({ slug: g.slug }))
@@ -18,13 +18,43 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
   const guide = getGuide(slug)
   if (!guide) notFound()
 
+  // Legal content is not shown to the public until a lawyer has signed it off.
+  // The address stays live so links to it never dead-end.
+  if (!isGuidePublished(guide)) {
+    return (
+      <main className="learn guide">
+        <p className="kicker">
+          <Link href="/learn">Learn</Link>
+        </p>
+        <h1>{guide.title}</h1>
+        <p className="lede">
+          This guide is being reviewed by a practising lawyer before we publish it. We would rather be late than wrong
+          about your rights.
+        </p>
+        <section className="guide-section emphasis">
+          <h2>If you need help now</h2>
+          <p>
+            For a free government lawyer, call the legal aid helpline on <a href="tel:15100">15100</a>. In immediate
+            danger, call <a href="tel:112">112</a>.
+          </p>
+          <p>
+            If an eviction, demolition or detention is days away, use <Link href="/response">urgent help</Link>.
+          </p>
+        </section>
+        <p>
+          <Link href="/learn">Back to Learn</Link>
+        </p>
+      </main>
+    )
+  }
+
   return (
     <main className="learn guide">
       <p className="kicker">
         <Link href="/learn">Learn</Link> · {guide.minutes} min read
       </p>
       <h1>{guide.title}</h1>
-      {process.env.NODE_ENV !== 'production' && !guide.reviewed && (
+      {needsLegalReview(guide) && (
         <p className="draft-banner" role="note">
           Draft: awaiting review by a practising lawyer
         </p>

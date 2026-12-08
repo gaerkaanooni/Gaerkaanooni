@@ -122,6 +122,13 @@ export async function signInWithStaffPassword(
   return toView(data.user as Parameters<typeof toView>[0])
 }
 
+/** Set a new password for the user on the current Supabase session. */
+export async function updateStaffPassword(newPassword: string, clientOverride?: SupabaseClient): Promise<void> {
+  const supabase = clientOverride ?? (await createClient())
+  const { error } = await supabase.auth.updateUser({ password: newPassword })
+  if (error) throw new Error(error.message)
+}
+
 async function upsertPrismaUser(view: SupabaseUserView): Promise<void> {
   await prisma.user.upsert({
     where: { email: view.email },

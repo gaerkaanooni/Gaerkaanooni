@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import Logo from '@/components/Logo'
-import { GUIDES } from '@/lib/learn'
+import { publishedGuides } from '@/lib/learn'
 
 /**
  * Site footer. Links the core paths and the trust/legal pages so visitors always
@@ -34,7 +34,7 @@ export default function Footer() {
 
         <nav className="footer-nav" aria-label="Learn">
           <span className="footer-heading">Learn</span>
-          {GUIDES.map((g) => (
+          {publishedGuides().map((g) => (
             <Link key={g.slug} href={`/learn/${g.slug}`}>
               {g.title}
             </Link>

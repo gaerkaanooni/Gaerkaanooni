@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { GUIDES } from '@/lib/learn'
+import { publishedGuides } from '@/lib/learn'
 
 /** Home-page strip that points to the four know-your-rights guides. */
 export default function RightsStrip() {
@@ -11,10 +11,10 @@ export default function RightsStrip() {
         <span className="line" />
       </div>
       <p className="section-lede reveal">
-        Most people who lose their rights never knew they had them. Four short guides.
+        Most people who lose their rights never knew they had them. Short, plain guides.
       </p>
       <ul className="guide-grid">
-        {GUIDES.map((g) => (
+        {publishedGuides().map((g) => (
           <li key={g.slug}>
             <Link href={`/learn/${g.slug}`} className="guide-card">
               <span className="guide-min">{g.minutes} min read</span>

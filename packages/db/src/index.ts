@@ -83,7 +83,16 @@ export {
   type FinancialSummary,
   type VolunteerRow,
 } from './services/dashboard'
-export { registerUser, setRole, verifyCredentials, type RegisterUserInput } from './services/auth'
+export {
+  MIN_STAFF_PASSWORD_LENGTH,
+  assertAcceptableNewPassword,
+  changePassword,
+  recordPasswordChange,
+  registerUser,
+  setRole,
+  verifyCredentials,
+  type RegisterUserInput,
+} from './services/auth'
 export { getAnalytics, type Analytics, type CategoryCount, type WeeklyContribution } from './services/analytics'
 export {
   submitLawyerApplication,

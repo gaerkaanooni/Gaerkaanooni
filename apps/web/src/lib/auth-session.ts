@@ -122,3 +122,26 @@ export async function signOutStaff(): Promise<void> {
   const cookieStore = await cookies()
   cookieStore.set(STAFF_SESSION_COOKIE, '', { httpOnly: true, sameSite: 'lax', path: '/', maxAge: 0 })
 }
+
+/**
+ * Change the signed-in staff member's password. Throws a DomainError with a
+ * message fit to show when the current password is wrong or the new one is not
+ * acceptable. With Supabase the password lives there; offline it is the bcrypt
+ * hash on the Prisma User row.
+ */
+export async function changeStaffPassword(session: StaffSession, currentPassword: string, newPassword: string): Promise<void> {
+  const { DomainError } = await import('@pil/domain')
+  const { assertAcceptableNewPassword, changePassword, recordPasswordChange } = await import('@pil/db')
+
+  if (isSupabaseConfigured()) {
+    const { signInWithStaffPassword, updateStaffPassword } = await import('./supabase/auth')
+    // Re-authenticate: a session cookie alone must not be enough to take over an account.
+    const reauth = await signInWithStaffPassword(session.email, currentPassword)
+    if (!reauth) throw new DomainError('The current password is not correct')
+    assertAcceptableNewPassword(currentPassword, newPassword)
+    await updateStaffPassword(newPassword)
+    await recordPasswordChange(prisma, { userId: session.userId, email: session.email })
+    return
+  }
+  await changePassword(prisma, { userId: session.userId, currentPassword, newPassword })
+}
