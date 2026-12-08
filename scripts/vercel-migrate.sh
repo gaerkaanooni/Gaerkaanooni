@@ -14,6 +14,14 @@ if [[ -z "${DATABASE_URL:-}" ]]; then
   exit 1
 fi
 
+# Migrations need a session-mode or direct connection. If DIRECT_URL is set
+# (Supabase session pooler on port 5432, or the direct host), use it here; the
+# app keeps using DATABASE_URL (transaction pooler) at runtime.
+if [[ -n "${DIRECT_URL:-}" ]]; then
+  echo "==> Using DIRECT_URL for migrations"
+  export DATABASE_URL="$DIRECT_URL"
+fi
+
 echo "==> Migration status before deploy"
 npx prisma migrate status --schema packages/db/prisma/schema.prisma || true
 echo "==> Applying pending migrations"
