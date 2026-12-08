@@ -2162,6 +2162,10 @@ main.narrow .lede {
   pointer-events: none;
   background: #ffffff33;
 }
+/* Keep the stage pill clear of the rotated stamp in the card corner. */
+.pledge .case-no {
+  padding-right: 150px;
+}
 .stamp-warn {
   color: var(--marigold);
 }
