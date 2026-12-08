@@ -2,7 +2,7 @@ const ITEMS = [
   "The citizen's court fund",
   'Screened by lawyers',
   'Refunded in full if the goal is missed',
-  '95% of every pledge reaches the case',
+  '95% of every pledge reaches the matter',
   'Every rupee on a public ledger',
   'जनहित',
 ]
