@@ -3,6 +3,9 @@ import { formatMatterNo, stageGuide } from '@pil/domain'
 import { formatRupees } from '@/lib/money'
 
 export default function CaseTable({ rows }: { rows: CaseListRow[] }) {
+  if (rows.length === 0) {
+    return <p className="docs-empty">No matters yet. Each one appears here as soon as it is sent in.</p>
+  }
   return (
     <div className="table-wrap">
       <table>
