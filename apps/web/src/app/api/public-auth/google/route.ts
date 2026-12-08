@@ -11,7 +11,8 @@ import { signInWithGoogle } from '@/lib/public-auth'
  * The OAuth callback lives at `/api/public-auth/google/callback`.
  */
 export async function POST(request: Request) {
-  const origin = request.headers.get('origin') ?? 'http://localhost:3000'
+  // The address this request was served on, not a header the caller controls.
+  const origin = new URL(request.url).origin
   const redirectTo = new URL('/api/public-auth/google/callback', origin).toString()
 
   try {

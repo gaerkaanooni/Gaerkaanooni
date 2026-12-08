@@ -3274,3 +3274,45 @@ label.choice input {
     padding-left: 12px;
   }
 }
+
+/* Desktop nav rhythm: every item is separated by the same gap with one dot
+   centred in it, the urgent button included. The dot sits in the gap, not
+   inside the link, so underlines and focus rings wrap the label only. */
+@media (min-width: 1181px) {
+  nav .links {
+    gap: 30px;
+  }
+  nav .links a,
+  nav .links button,
+  nav .links a.nav-urgent {
+    margin-left: 0;
+    margin-right: 0;
+    position: relative;
+  }
+  nav .links a + a::before,
+  nav .links a + button::before,
+  nav .links a.nav-urgent::before,
+  nav .links a.nav-urgent + a::before {
+    content: "·";
+    position: absolute;
+    left: -15px;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    margin: 0;
+    color: var(--marigold);
+    font-size: 14px;
+    line-height: 1;
+    pointer-events: none;
+  }
+}
+@media (min-width: 1181px) and (max-width: 1400px) {
+  nav .links {
+    gap: 22px;
+  }
+  nav .links a + a::before,
+  nav .links a + button::before,
+  nav .links a.nav-urgent::before,
+  nav .links a.nav-urgent + a::before {
+    left: -11px;
+  }
+}
