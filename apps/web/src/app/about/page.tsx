@@ -21,7 +21,7 @@ const PRINCIPLES = [
   {
     no: '04',
     title: 'Updates after every hearing',
-    body: 'Once a case is filed, supporters receive an update at every hearing. When a court order is passed, it is published in full.',
+    body: 'Once a case is filed, every hearing is reported on the matter’s page. When a court order is passed, it is published in full.',
   },
   {
     no: '05',

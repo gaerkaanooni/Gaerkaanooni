@@ -144,7 +144,7 @@ export default function BackForm({
     return (
       <div className="checkout">
         <p className="checkout-title">Pledging opens soon</p>
-        <p>We are not taking payments yet. Follow this matter and we will tell you the day it opens.</p>
+        <p>We are not taking payments yet. Follow this matter to keep it on your docket, and check back here.</p>
       </div>
     )
   }

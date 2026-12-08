@@ -107,9 +107,17 @@ export async function assignCounsel(db: PrismaClient, input: { caseId: string; a
       const primary = await tx.assignment.count({
         where: { caseId: input.caseId, kind: 'PRIMARY', status: 'ACTIVE' },
       })
-      if (primary === 0) {
-        throw new DomainError('Assign a primary lawyer before marking counsel assigned')
+      if (primary > 0) return
+      // Approved volunteer requests start as SUPPORT. The longest-standing active
+      // lawyer on the matter becomes its primary counsel at this step.
+      const lead = await tx.assignment.findFirst({
+        where: { caseId: input.caseId, status: 'ACTIVE', volunteer: { role: 'LAWYER' } },
+        orderBy: { assignedAt: 'asc' },
+      })
+      if (!lead) {
+        throw new DomainError('Approve a volunteer lawyer for this matter before marking counsel assigned')
       }
+      await tx.assignment.update({ where: { id: lead.id }, data: { kind: 'PRIMARY' } })
     },
   })
 }

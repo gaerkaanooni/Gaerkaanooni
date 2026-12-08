@@ -11,8 +11,8 @@ money trail the whole way. The thesis: *a fair hearing shouldn't depend on what 
 
 Two tracks, plus referrals:
 
-- **Campaign** — a legal matter is crowdfunded to a goal. Pledges are only charged if the goal is
-  met; if not, every backer is refunded in full.
+- **Campaign** — a legal matter is crowdfunded to a goal. Pledges are charged when made; if the goal is
+  missed, every backer is refunded in full.
 - **Response fund** — a standing pool for urgent, same-day threats (evictions, demolitions,
   illegal detentions, custodial violence). 25% of any campaign surplus is swept into it.
 - **Referrals (/refer)** — an open, account-free intake so a friend, family member, neighbour or
@@ -106,8 +106,8 @@ This is a chicken-and-egg business. Donors fund cases; cases attract donors. Seq
 ## 3. Messaging & content
 
 **Message hierarchy.**
-- Headline: *They act gaerkaanooni. We sue.* / *You are the funder of the lawful response.*
-- Sub: *Screened by lawyers. Charged only if the case reaches its goal. Followed to judgment.*
+- Headline: *They act gaerkaanooni. We go to court.* / *You are the funder of the lawful response.*
+- Sub: *Screened by lawyers. Refunded in full if the case misses its goal. Followed to judgment.*
 - Proof points: registry numbers; money-back guarantee; 25% surplus → response fund; public
   ledger; stage updates from the courtroom.
 - CTA: *Pledge what you can afford.*

@@ -28,7 +28,7 @@ return to. Silence is where trust in a crowdfunding platform goes to die.
 
 Before: the journey **died at the receipt**. Payment succeeded → thank-you box → nothing. Pledges
 were recorded against `'anonymous'` even for signed-in citizens; there was no way to see what you
-owed, what was escrowed, or what was refunded.
+had paid or what was refunded.
 
 The rebuilt journey:
 
@@ -38,7 +38,6 @@ The rebuilt journey:
 3. **Pay** — Razorpay (or sandbox checkout) → capture writes the ledger entry.
 4. **Hold** — done screen links straight to **your docket**: `View your docket →`.
 5. **Return, any time** — `/my` shows every pledge as a stamped record:
-   - `IN ESCROW` — charged only if the goal lands; full refund on a miss.
    - `CAPTURED` — net amount on the case ledger, exactly as the receipt promised.
    - `REFUNDED` — money returned; the ledger says so.
    Each card repeats the audited split (gross − 5% fee = net to case) so the promise made at

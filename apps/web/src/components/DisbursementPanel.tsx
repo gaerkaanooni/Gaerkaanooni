@@ -119,6 +119,7 @@ export default function DisbursementPanel({
         </ul>
       )}
 
+      {['FUNDED', 'ASSIGNED', 'FILED', 'IN_PROGRESS', 'RESOLVED'].includes(stage) && (
       <form className="staff-form" onSubmit={release}>
         <label>
           Category
@@ -146,15 +147,17 @@ export default function DisbursementPanel({
           Record disbursement
         </button>
       </form>
+      )}
 
       {['LIVE', 'EXPIRED', 'FUNDED'].includes(stage) && (
         <div className="staff-form">
           <button type="button" disabled={busy} onClick={() => void settle()}>
             Run deadline settlement
           </button>
-          {settlement && <pre className="staff-json">{settlement}</pre>}
         </div>
       )}
+      {/* Outside the stage gate: settlement moves the case to CLOSED, which hides the button above. */}
+      {settlement && <pre className="staff-json">{settlement}</pre>}
 
       {error && (
         <p role="alert" className="gate-error">

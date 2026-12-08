@@ -7,7 +7,7 @@ const PROCESS = [
   {
     no: '02',
     title: 'Lawyers screen it',
-    body: 'A volunteer lawyer checks that there is a real legal claim and a court that can hear it. Matters that do not pass are told why.',
+    body: 'A volunteer lawyer checks that there is a real legal claim and a court that can hear it. A matter that does not pass is not listed.',
   },
   {
     no: '03',

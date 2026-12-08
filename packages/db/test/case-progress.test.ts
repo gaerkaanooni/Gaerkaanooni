@@ -69,9 +69,33 @@ describe('court lifecycle', () => {
   it('refuses assignCounsel without an active primary assignment', async () => {
     const c = await makeCase()
     await expect(assignCounsel(db, { caseId: c.id, actorId: 'l1' })).rejects.toThrow(
-      'Assign a primary lawyer before marking counsel assigned',
+      'Approve a volunteer lawyer for this matter before marking counsel assigned',
     )
     expect((await db.case.findUnique({ where: { id: c.id } }))?.stage).toBe('FUNDED')
+  })
+
+  it('promotes an ACTIVE SUPPORT assignment by a volunteer lawyer to PRIMARY', async () => {
+    const c = await makeCase()
+    const user = await db.user.create({ data: { email: `${Math.random()}@example.com`, name: 'Ravi Menon', role: 'LAWYER' } })
+    const vol = await db.volunteer.create({ data: { userId: user.id, role: 'LAWYER', skills: [] } })
+    const a = await db.assignment.create({ data: { caseId: c.id, volunteerId: vol.id, kind: 'SUPPORT', status: 'ACTIVE' } })
+
+    const updated = await assignCounsel(db, { caseId: c.id, actorId: 'l1' })
+    expect(updated.stage).toBe('ASSIGNED')
+    expect((await db.assignment.findUnique({ where: { id: a.id } }))?.kind).toBe('PRIMARY')
+  })
+
+  it('refuses assignCounsel when the only volunteer on the matter is not a lawyer', async () => {
+    const c = await makeCase()
+    const user = await db.user.create({ data: { email: `${Math.random()}@example.com`, name: 'Vera Fyer', role: 'INTERN' } })
+    const vol = await db.volunteer.create({ data: { userId: user.id, role: 'VERIFIER', skills: [] } })
+    const a = await db.assignment.create({ data: { caseId: c.id, volunteerId: vol.id, kind: 'SUPPORT', status: 'ACTIVE' } })
+
+    await expect(assignCounsel(db, { caseId: c.id, actorId: 'l1' })).rejects.toThrow(
+      'Approve a volunteer lawyer for this matter before marking counsel assigned',
+    )
+    expect((await db.case.findUnique({ where: { id: c.id } }))?.stage).toBe('FUNDED')
+    expect((await db.assignment.findUnique({ where: { id: a.id } }))?.kind).toBe('SUPPORT')
   })
 
   it('walks FUNDED to RESOLVED with one public update and audit row per step', async () => {

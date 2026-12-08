@@ -86,7 +86,7 @@ minors / politically sensitive matters). It is never rendered on public pages.
 | `platformFeePaise` | integer | `totalFee − gatewayFee`, where `totalFee = gross × 5%`. |
 | `totalFeePaise` | integer | `gross × 5%` (floored), inclusive of gateway. |
 | `netToCasePaise` | integer | `gross − totalFee`. Counts toward goal. |
-| `status` | `'pending' \| 'captured' \| 'refunded'` | Escrow lifecycle. |
+| `status` | `'pending' \| 'captured' \| 'refunded'` | Payment lifecycle (also `refund_pending`). |
 | `razorpayOrderId` | string \| null | |
 | `createdAt` | datetime | |
 

@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server'
 import { prisma, runDeadlineSettlement } from '@pil/db'
 import { DomainError } from '@pil/domain'
-import { refundGateway } from '@/lib/payments'
+import { paymentsMode, refundGateway } from '@/lib/payments'
 import { requireRole } from '@/lib/requireRole'
 
 type RouteContext = { params: Promise<{ id: string }> }
@@ -12,6 +12,9 @@ export async function POST(_request: Request, { params }: RouteContext) {
 
   try {
     const { id } = await params
+    if (paymentsMode() === 'disabled') {
+      return NextResponse.json({ error: 'Payments are not configured, so nothing can be settled.' }, { status: 400 })
+    }
     const summary = await runDeadlineSettlement(prisma, {
       caseId: id,
       actorId: guard.session?.userId ?? 'staff',
