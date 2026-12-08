@@ -75,10 +75,13 @@ export async function readPublicSession(): Promise<PublicIdentity | null> {
  * only present (and only consumed by the UI) when running the mock, so it can be
  * shown to the user instead of being emailed.
  */
-export async function requestOtp(email: string): Promise<{ sent: true; devCode?: string }> {
+export async function requestOtp(
+  email: string,
+  options: { emailRedirectTo?: string } = {},
+): Promise<{ sent: true; devCode?: string }> {
   if (isSupabaseConfigured()) {
     const { requestEmailOtp } = await import('./supabase/auth')
-    await requestEmailOtp(email)
+    await requestEmailOtp(email, options.emailRedirectTo)
     return { sent: true }
   }
   return mockRequestOtp(email)

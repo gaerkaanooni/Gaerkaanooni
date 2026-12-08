@@ -20,7 +20,9 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'Enter a valid email address' }, { status: 400 })
   }
   try {
-    const result = await requestOtp(email)
+    // Built from the request itself, as the Google callback address is.
+    const emailRedirectTo = `${new URL(request.url).origin}/api/public-auth/email/callback`
+    const result = await requestOtp(email, { emailRedirectTo })
     return NextResponse.json(result)
   } catch (err) {
     console.error('otp request failed:', err)

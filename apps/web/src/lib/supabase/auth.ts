@@ -30,10 +30,16 @@ function toView(raw: { id: string; email?: string | null; user_metadata?: { full
 
 /**
  * Request a 6-digit email OTP. Supabase emails the code; returns true when sent.
+ * `emailRedirectTo` is where the link in the same email returns the reader.
  */
-export async function requestEmailOtp(email: string): Promise<{ sent: boolean }> {
+export async function requestEmailOtp(email: string, emailRedirectTo?: string): Promise<{ sent: boolean }> {
   const supabase = await createClient()
-  const { error } = await supabase.auth.signInWithOtp({ email })
+  // The email carries a link as well as the code. Without a return address the
+  // link lands on the home page, which cannot finish the sign-in.
+  const { error } = await supabase.auth.signInWithOtp({
+    email,
+    options: emailRedirectTo ? { emailRedirectTo } : undefined,
+  })
   if (error) throw new Error(error.message)
   return { sent: true }
 }
