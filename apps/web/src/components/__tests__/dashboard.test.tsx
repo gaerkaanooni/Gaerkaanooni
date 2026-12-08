@@ -11,6 +11,7 @@ describe('CaseTable', () => {
         rows={[
           {
             id: 'c1',
+            matterNo: 7,
             entryType: 'FUNDED',
             title: 'Yamuna',
             category: 'ENVIRONMENT',
@@ -30,7 +31,8 @@ describe('CaseTable', () => {
       />,
     )
     expect(screen.getByText('Yamuna')).toBeInTheDocument()
-    expect(screen.getByText('LIVE')).toBeInTheDocument()
+    expect(screen.getByText('Raising funds')).toBeInTheDocument()
+    expect(screen.getByText('№ 0007')).toBeInTheDocument()
     expect(screen.getByText('₹2,500 of ₹5,000')).toBeInTheDocument()
   })
 
@@ -40,6 +42,7 @@ describe('CaseTable', () => {
         rows={[
           {
             id: 'c1',
+            matterNo: 8,
             entryType: 'FUNDED',
             title: 'Stale one',
             category: 'OTHER',

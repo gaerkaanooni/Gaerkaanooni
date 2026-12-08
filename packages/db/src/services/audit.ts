@@ -1,7 +1,7 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { createAuditEntry, type AuditEntry } from '@pil/domain'
 
-export async function writeAudit(db: PrismaClient, input: Parameters<typeof createAuditEntry>[0]) {
+export async function writeAudit(db: Pick<PrismaClient, 'auditLog'>, input: Parameters<typeof createAuditEntry>[0]) {
   await db.auditLog.create({ data: toDbAudit(createAuditEntry(input)) })
 }
 

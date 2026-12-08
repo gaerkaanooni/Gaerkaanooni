@@ -12,7 +12,7 @@ export async function POST(request: Request, { params }: RouteContext) {
   try {
     const { id } = await params
     const body = await request.json()
-    const update = await postCaseUpdate(prisma, { caseId: id, authorId: body.authorId, title: body.title, body: body.body })
+    const update = await postCaseUpdate(prisma, { caseId: id, authorId: guard.session?.userId ?? '', title: body.title, body: body.body })
     return NextResponse.json({ id: update.id, title: update.title }, { status: 201 })
   } catch (err) {
     if (err instanceof DomainError) {

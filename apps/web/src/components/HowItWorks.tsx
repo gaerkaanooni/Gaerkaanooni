@@ -1,46 +1,53 @@
-const PROCESS = [
+import Term from '@/components/Term'
+
+const PROCESS: { no: string; title: string; body: React.ReactNode }[] = [
   {
     no: '01',
-    title: 'You raise a matter',
-    body: 'Anyone — a citizen, a community, a volunteer group — can submit a case. Volunteer lawyers screen every submission for legal merit, jurisdiction, and public interest before a single rupee is requested.',
+    title: 'Someone raises a matter',
+    body: 'A person, a family or a community tells us what happened, in their own words. No lawyer is needed to begin.',
   },
   {
     no: '02',
-    title: 'The docket funds it',
-    body: 'Eligible matters go live on the docket with a public funding goal and a deadline. Backers pledge what they can afford; followers simply show support.',
+    title: 'Lawyers screen it',
+    body: 'A volunteer lawyer checks that there is a real legal claim and a court that can hear it. A matter that does not pass is not listed.',
   },
   {
     no: '03',
-    title: 'Goal met, case filed',
-    body: 'The moment a campaign reaches its goal, it is assigned to counsel and the petition is filed in court. From then on, every hearing and development is posted as a public update.',
+    title: 'The public funds it',
+    body: 'Screened matters are listed with a goal and a deadline. You are charged when you pledge. If the goal is missed, every backer is refunded in full.',
   },
   {
     no: '04',
-    title: 'Urgent matters, same day',
-    body: 'Some harms cannot wait for a campaign. The response fund — a standing pool — lets our lawyers act the same day on evictions, demolitions, and other time-critical threats.',
+    title: 'It goes to court',
+    body: (
+      <>
+        A lawyer is assigned, the matter is <Term k="Filing">filed</Term>, and each hearing is reported on its page
+        until there is an order.
+      </>
+    ),
   },
 ]
 
 const MONEY = [
   {
     stat: '95%',
-    label: 'reaches the case',
-    body: 'A flat 5% covers the platform and payment processing. It is never charged on top — no hidden fees, no percentage creep.',
+    label: 'reaches the matter',
+    body: '5% covers the platform and payment processing. It comes out of your pledge, never on top of it.',
   },
   {
     stat: '100%',
-    label: 'refunded if unmet',
-    body: 'If a campaign does not reach its goal by the deadline, every backer is refunded in full. You risk nothing by pledging.',
+    label: 'refunded if the goal is missed',
+    body: 'Miss the goal by the deadline and every backer gets the full amount back, to the original payment method.',
   },
   {
-    stat: 'ledger',
-    label: 'public per case',
-    body: 'Every paisa is tracked on a per-case ledger. Supporters can see exactly where money goes, from court fees to counsel.',
+    stat: 'Ledger',
+    label: 'public for every matter',
+    body: "Each matter's page shows what was raised, what was released, and what it paid for.",
   },
   {
     stat: '25%',
-    label: 'of surplus to the fund',
-    body: 'When a case over-funds, a quarter of the surplus flows into the response fund to defend urgent matters.',
+    label: 'of any surplus',
+    body: 'When a matter raises more than it needs, a quarter of the extra goes to the response fund for urgent matters.',
   },
 ]
 
@@ -48,14 +55,10 @@ export default function HowItWorks() {
   return (
     <>
       <div className="section-head reveal">
-        <span className="no">§ II</span>
-        <h2>How a case reaches court</h2>
+        <span className="no">§ III</span>
+        <h2>How a matter reaches court</h2>
         <span className="line" />
       </div>
-      <p className="section-lede reveal">
-        Bringing a legal matter to court can change a life — but it needs money to move. We help good matters get a
-        hearing, whether they affect one person or a whole community. Here is the process, in full.
-      </p>
 
       <ol className="process">
         {PROCESS.map((s, i) => (
@@ -67,13 +70,21 @@ export default function HowItWorks() {
         ))}
       </ol>
 
+      <aside className="callout reveal">
+        <h3>When it cannot wait</h3>
+        <p>
+          Evictions, demolitions and unlawful detentions move in hours. The <Term k="Response fund">response fund</Term> is a standing pool that lets a
+          lawyer act the same day.
+        </p>
+      </aside>
+
       <div className="section-head reveal">
-        <span className="no">§ III</span>
+        <span className="no">§ IV</span>
         <h2>Where the money goes</h2>
         <span className="line" />
       </div>
       <p className="section-lede reveal">
-        Trust is the whole point. These rules are not marketing — they are enforced by the platform itself.
+        These are rules the platform enforces, not promises we hope to keep.
       </p>
 
       <div className="money-grid">

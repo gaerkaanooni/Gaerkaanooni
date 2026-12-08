@@ -1,11 +1,10 @@
 const ITEMS = [
-  "A fair hearing shouldn't depend on what you can afford",
+  "The citizen's court fund",
+  'Screened by lawyers',
+  'Refunded in full if the goal is missed',
+  '95% of every pledge reaches the case',
+  'Every rupee on a public ledger',
   'जनहित',
-  'Legal matters, funded by the public',
-  '95% of every contribution reaches the case',
-  '100% refunded if a goal is unmet',
-  'Article 32 · Article 226',
-  'For one person, or a whole community',
 ]
 
 export default function LandingBanner() {
@@ -15,7 +14,7 @@ export default function LandingBanner() {
       <div className="banner-track">
         {strip.map((t, i) => (
           <span className="banner-item" key={i}>
-            {t}
+            {t === 'जनहित' ? <span lang="hi">{t}</span> : t}
             <span aria-hidden="true" className="banner-sep">
               ✳
             </span>

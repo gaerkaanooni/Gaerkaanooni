@@ -26,7 +26,11 @@ export const PUBLIC_SESSION_COOKIE = 'pil_session'
 const SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000
 
 function secret(): string {
-  return process.env.AUTH_SECRET ?? process.env.PUBLIC_SESSION_SECRET ?? 'pil-public-session-dev-secret'
+  const configured = process.env.AUTH_SECRET ?? process.env.PUBLIC_SESSION_SECRET
+  if (configured) return configured
+  // Fail closed: never sign cookies with a well-known string in production. Lazy, so import and build are unaffected.
+  if (process.env.NODE_ENV === 'production') throw new Error('AUTH_SECRET is not set')
+  return 'pil-public-session-dev-secret'
 }
 
 function sign(data: string): Buffer {

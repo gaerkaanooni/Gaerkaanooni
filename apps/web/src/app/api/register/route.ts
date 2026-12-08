@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { prisma, registerUser } from '@pil/db'
 import { DomainError } from '@pil/domain'
+import { guardRateLimit } from '@/lib/rateLimit'
 import { parseJsonBody, str, nullableStr } from '@/lib/http'
 
 /**
@@ -9,6 +10,9 @@ import { parseJsonBody, str, nullableStr } from '@/lib/http'
  * Staff are promoted by an existing admin via `setRole`, never via self-service.
  */
 export async function POST(request: Request) {
+  const tooMany = guardRateLimit({ request, discriminator: 'register', limit: 5, windowMs: 60_000 })
+  if (tooMany) return tooMany
+
   const parsed = await parseJsonBody(request)
   if (!parsed.ok) return parsed.response
   const b = parsed.body

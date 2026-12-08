@@ -28,6 +28,43 @@ export interface CreateSubmissionInput {
   contact?: string | null
   onBehalfOf?: string | null
   isAnonymous?: boolean
+  /** Public reference number for following the review without an account. */
+  trackingCode?: string | null
+}
+
+export type MatterProgressStatus = 'RECEIVED' | 'REVIEWING' | 'ACCEPTED' | 'LISTED' | 'NOT_TAKEN'
+
+const STAGE_TO_PROGRESS: Record<string, MatterProgressStatus | undefined> = {
+  SUBMITTED: 'RECEIVED',
+  SCREENING: 'REVIEWING',
+  APPROVED: 'ACCEPTED',
+  REJECTED: 'NOT_TAKEN',
+}
+
+/** Plain progress word for a submitted matter. Any stage past approval counts as listed. */
+export function matterProgressStatus(stage: string): MatterProgressStatus {
+  return STAGE_TO_PROGRESS[stage] ?? 'LISTED'
+}
+
+export interface MatterProgress {
+  status: MatterProgressStatus
+  createdAt: Date
+  /** The case id, only once the matter is publicly listed. */
+  publicId: string | null
+}
+
+/** Look up a submission by its reference number. Returns progress only, never the person's words. */
+export async function getMatterProgressByTrackingCode(
+  db: PrismaClient,
+  trackingCode: string,
+): Promise<MatterProgress | null> {
+  const row = await db.submission.findUnique({
+    where: { trackingCode },
+    select: { createdAt: true, case: { select: { id: true, stage: true } } },
+  })
+  if (!row) return null
+  const status = matterProgressStatus(row.case.stage)
+  return { status, createdAt: row.createdAt, publicId: status === 'LISTED' ? row.case.id : null }
 }
 
 export class CaseRepository {
@@ -59,6 +96,7 @@ export class CaseRepository {
           contact: input.contact,
           onBehalfOf: input.onBehalfOf,
           isAnonymous: input.isAnonymous ?? false,
+          trackingCode: input.trackingCode ?? null,
         },
       })
       return caseRec

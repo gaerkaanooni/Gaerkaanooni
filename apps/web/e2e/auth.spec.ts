@@ -53,7 +53,7 @@ test.describe('public email-OTP auth', () => {
     await expect(page.getByText(/sign out/i)).toBeVisible()
     await page.goto('/')
     await expect(
-      page.getByRole('navigation', { name: 'Primary' }).getByRole('link', { name: /submit a case/i }),
+      page.getByRole('navigation', { name: 'Primary' }).getByRole('link', { name: /get help/i }),
     ).toBeVisible()
   })
 
@@ -114,4 +114,41 @@ test.describe('staff auth', () => {
     expect(res.status()).toBe(307)
     expect(res.headers().location).toMatch(/\/login/)
   })
+})
+test('a staff member changes their own password from the account page', async ({ page, browser }) => {
+  // A dedicated account, so the shared staff logins other specs use are untouched.
+  const { registerUser, setRole } = await import('@pil/db')
+  const { db } = await import('./helpers')
+  const email = `pw-change-${Date.now()}@example.com`
+  const user = await registerUser(db, { email, password: 'one-time-pass-1', name: 'Password Tester' })
+  await setRole(db, { userId: user.id, role: 'LAWYER', actorId: 'e2e' })
+
+  await page.goto('/login/staff', { waitUntil: 'networkidle' })
+  await page.getByLabel(/email/i).fill(email)
+  await page.getByLabel(/password/i).fill('one-time-pass-1')
+  await page.getByRole('button', { name: /sign in/i }).click()
+  await page.waitForURL('**/dashboard', { timeout: 15_000 })
+
+  await page.getByRole('link', { name: /your account and password/i }).click()
+  await page.waitForURL('**/dashboard/account')
+  await page.waitForLoadState('networkidle')
+
+  // A wrong current password is refused.
+  await page.getByLabel('Current password').fill('not-the-password')
+  await page.getByLabel('New password', { exact: true }).fill('a-brand-new-pass-2')
+  await page.getByLabel('New password, again').fill('a-brand-new-pass-2')
+  await page.getByRole('button', { name: 'Change password' }).click()
+  await expect(page.locator('.gate-error')).toContainText('The current password is not correct')
+
+  await page.getByLabel('Current password').fill('one-time-pass-1')
+  await page.getByRole('button', { name: 'Change password' }).click()
+  await expect(page.getByRole('status')).toContainText('Password changed')
+
+  // The old password no longer signs in; the new one does.
+  const fresh = await browser.newContext()
+  const old = await fresh.request.post('/api/staff/login', { data: { email, password: 'one-time-pass-1' } })
+  expect(old.status()).toBe(401)
+  const now = await fresh.request.post('/api/staff/login', { data: { email, password: 'a-brand-new-pass-2' } })
+  expect(now.status()).toBe(200)
+  await fresh.close()
 })

@@ -60,7 +60,7 @@ export default function LawyerApplicationForm({ defaultName = '' }: { defaultNam
   if (done) {
     return (
       <p role="status" className="receipt">
-        Application received — the coordinators will review it shortly. This page becomes your
+        Application received. The coordinators will review it shortly. This page becomes your
         engagement board once you are approved.
       </p>
     )

@@ -1,35 +1,46 @@
 import ResponseIntakeForm from '@/components/ResponseIntakeForm'
 
 export const metadata = {
-  title: 'Urgent intake — Gaerkaanooni',
+  title: 'Urgent help',
 }
 
 export default function ResponsePage() {
   return (
     <main>
       <section className="hero reveal">
-        <p className="kicker">Urgent response · for harms that cannot wait</p>
-        <h1>Help today — when waiting could make it worse</h1>
+        <p className="kicker">Urgent help · for harms that cannot wait</p>
+        <h1>Help today, when waiting could make it worse</h1>
+        <div className="emergency-box">
+          <p>
+            In immediate danger? Call <a href="tel:112">112</a>.
+          </p>
+          <p>
+            Need a free government lawyer? Call the NALSA legal aid helpline on <a href="tel:15100">15100</a>.
+          </p>
+        </div>
         <p className="lede">
-          Some harms do not wait for a fundraising cycle: an eviction scheduled for tomorrow, a demolition, a person
-          held without cause. Our response fund lets volunteer lawyers act the same day, with the money already in
-          place.
+          Some harms do not wait for a fundraising cycle: an eviction set for tomorrow, a demolition, a person held
+          without cause. Our response fund lets volunteer lawyers act quickly, with the money already in place.
         </p>
-        <p className="explainer">
-          Tell us what is happening as plainly as you can. You do not need legal language, and you do not need to be
-          the person directly affected — you can speak for them. We will assess urgency first.
-        </p>
+        <div className="do-now">
+          <h2>Do this now, if it is safe</h2>
+          <ul>
+            <li>Keep any notice or paper you were given. Photograph it.</li>
+            <li>Write down the names and designations of the officials involved.</li>
+            <li>Note the date, time and place.</li>
+            <li>Do not sign anything you do not understand.</li>
+          </ul>
+        </div>
       </section>
 
       <div className="section-head reveal d1">
-        <span className="no">§ I</span>
-        <h2>Urgent intake form</h2>
+        <h2>Tell us what is happening</h2>
         <span className="line" />
       </div>
       <div className="narrow">
         <p className="section-lede reveal">
-          The more clearly you can say <em>what</em> is scheduled, <em>where</em>, and <em>by when</em>, the faster we
-          can help.
+          Say what is scheduled, where, and by when, as plainly as you can. You do not need legal language, and you
+          do not need to be the person directly affected. You can speak for them.
         </p>
         <div className="reveal d1">
           <ResponseIntakeForm />

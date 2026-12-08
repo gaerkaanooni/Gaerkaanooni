@@ -9,6 +9,7 @@ export interface PublicCaseUpdate {
 
 export interface PublicCampaign {
   id: string
+  matterNo: number
   title: string
   summary: string
   description: string | null
@@ -40,13 +41,21 @@ export async function getPublicCampaign(db: PrismaClient, id: string): Promise<P
     _sum: { netToCasePaise: true },
   })
   const [backers, supporters, contributions] = await Promise.all([
-    db.backer.count({ where: { caseId: id, kind: 'BACKER' } }),
+    // Backer and Contribution share no FK (Backer.userId = Contribution.backerId), so count
+    // distinct payers from contributions: people who actually paid, not everyone who opened a checkout.
+    db.contribution
+      .groupBy({
+        by: ['backerId'],
+        where: { caseId: id, backerId: { not: null }, status: { in: ['CAPTURED', 'REFUND_PENDING', 'REFUNDED'] } },
+      })
+      .then((rows) => rows.length),
     db.backer.count({ where: { caseId: id } }),
     db.contribution.count({ where: { caseId: id } }),
   ])
 
   return {
     id: caseRec.id,
+    matterNo: caseRec.matterNo,
     title: caseRec.title,
     summary: caseRec.summary,
     description: caseRec.description,

@@ -90,8 +90,8 @@ Acceptance criteria:
 **US-3.1** — As a backer, I want to pledge any positive amount to a live campaign, so that I can fund a
 matter within my means.
 
-**US-3.2** — As a backer, I want to know I am only charged if the campaign reaches its goal, so that I
-can pledge without risk.
+**US-3.2** — As a backer, I want to know my pledge is refunded in full if the campaign misses its goal, so
+that I can pledge with confidence.
 
 **US-3.3** — As a supporter, I want to follow a case without pledging, so that I can track a matter I
 care about.

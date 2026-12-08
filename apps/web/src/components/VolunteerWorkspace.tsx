@@ -56,7 +56,7 @@ export default function VolunteerWorkspace({
   return (
     <>
       <p className="detail-category reveal">Pro bono · volunteer panel</p>
-      <h1>Welcome, {profile.name?.split(' ')[0] ?? 'counsel'}</h1>
+      <h1>{profile.name ? `Welcome, ${profile.name.split(' ')[0]}` : 'Welcome'}</h1>
 
       <section aria-label="Your commitment" className="vol-card">
         <div className="vol-strip">
@@ -104,7 +104,7 @@ export default function VolunteerWorkspace({
       <section aria-label="My cases">
         <h2>Your matters</h2>
         {board.myAssignments.length === 0 && board.myPendingRequests.length === 0 ? (
-          <p className="docs-empty">Nothing yet — offer to help on a matter below.</p>
+          <p className="docs-empty">Nothing yet: offer to help on a matter below.</p>
         ) : (
           <ul className="doc-list">
             {board.myAssignments.map((a) => (
@@ -221,7 +221,7 @@ function LogHours({ onLogged }: { onLogged: () => void }) {
       })
       const body = await res.json()
       if (!res.ok) throw new Error(body.error ?? 'Could not log hours')
-      setMsg(`Logged — total now ${body.total} hour(s).`)
+      setMsg(`Logged: total now ${body.total} hour(s).`)
       setHours('')
       setNote('')
       onLogged()

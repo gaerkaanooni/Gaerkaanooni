@@ -20,6 +20,7 @@ export type AnalyticsEvent =
   | { name: 'follow'; props: { campaignId: string } }
   | { name: 'refer_intent'; props?: Record<string, string> }
   | { name: 'referral_submitted'; props?: Record<string, string> }
+  | { name: 'referral_tracked'; props: { status?: string } }
   | { name: 'signup_intent'; props?: Record<string, string> }
   | { name: 'signup_complete'; props: { provider?: string } }
   | { name: 'login_intent'; props?: Record<string, string> }

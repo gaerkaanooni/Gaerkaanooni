@@ -6,6 +6,7 @@ import {
   publishResponsePage,
   refundExpiredCampaign,
   seedResponseFund,
+  stubRefundGateway,
   verifyUrgentSubmission,
 } from '@pil/db'
 import { expect, type APIRequestContext, type Page } from '@playwright/test'
@@ -77,7 +78,7 @@ export async function getFundBalance(client: PrismaClient = db): Promise<number>
 }
 
 export async function loginAsStaff(page: Page): Promise<void> {
-  await page.goto('/login/staff')
+  await page.goto('/login/staff', { waitUntil: 'networkidle' })
   await page.getByLabel(/email/i).fill('staff@example.com')
   await page.getByLabel(/password/i).fill('staff-pass-123')
   await page.getByRole('button', { name: /sign in/i }).click()
@@ -87,7 +88,7 @@ export async function loginAsStaff(page: Page): Promise<void> {
 }
 
 export async function loginAsAdmin(page: Page): Promise<void> {
-  await page.goto('/login/staff')
+  await page.goto('/login/staff', { waitUntil: 'networkidle' })
   await page.getByLabel(/email/i).fill('admin@example.com')
   await page.getByLabel(/password/i).fill('staff-pass-123')
   await page.getByRole('button', { name: /sign in/i }).click()
@@ -141,7 +142,7 @@ export async function backAndConfirm(
 
 /** Submit an urgent intake through the public API. */
 export async function submitUrgentViaApi(request: APIRequestContext, whatHappened: string): Promise<string> {
-  const res = await request.post('/api/response-intake', { data: { whatHappened } })
+  const res = await request.post('/api/response-intake', { data: { whatHappened, where: 'Delhi' } })
   expect(res.status()).toBe(201)
   const { id } = await res.json()
   return id
@@ -166,7 +167,7 @@ export const publishResponse = (caseId: string, actorId?: string) =>
 
 export const expireCase = (caseId: string, actorId: string) => markExpired(db, { caseId, actorId })
 export const refundCase = (caseId: string, actorId: string) =>
-  refundExpiredCampaign(db, { caseId, actorId })
+  refundExpiredCampaign(db, { caseId, actorId, gateway: stubRefundGateway }).then((r) => r.case)
 export const finalizeCase = (client: PrismaClient, caseId: string, actorId: string) =>
   finalizeFundedCampaign(client, { caseId, actorId })
 

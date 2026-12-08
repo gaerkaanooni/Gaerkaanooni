@@ -94,11 +94,31 @@ but keeping one vendor is the lowest-operational-risk launch default.
 3. Auth remains Supabase (its own Postgres holds auth tables); the **application**
    schema lives on Neon. Keep `DATABASE_URL_TEST` pointing at local Postgres.
 
-### 4.4 Razorpay (payments) — optional
+### 4.4 Razorpay (payments)
 
-Test-mode keys are in `.env.example`. Unless you already handle payment confirmations
-server-side, leave `RAZORPAY_KEY_ID`/`RAZORPAY_KEY_SECRET` empty in production until
-the webhook flow is live.
+Pledges are charged at the time of pledge and refunded in full if a matter misses its goal.
+Payments run in one of three modes (`paymentsMode()` in `apps/web/src/lib/payments.ts`):
+
+| Mode | When | Behaviour |
+|---|---|---|
+| `live` | `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET` set | Real orders, verified capture, real refunds |
+| `stub` | keys absent and not a production build, or `ALLOW_STUB_PAYMENTS=1` | Sandbox: pledges are recorded with no money moving |
+| `disabled` | keys absent in production | Pledging is closed; case pages say so |
+
+Never set `ALLOW_STUB_PAYMENTS` in production: it lets anyone record a pledge without paying.
+
+To go live:
+
+1. Add `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET` (test keys first, then live keys).
+2. In the Razorpay dashboard create a webhook to `https://<site>/api/razorpay/webhook` for the
+   events `payment.captured`, `refund.processed` and `refund.failed`. Set a webhook secret and
+   store the same value as `RAZORPAY_WEBHOOK_SECRET`. It is a separate secret from the API key.
+3. Set `CRON_SECRET` to a random string. The daily job at `/api/cron/settle` (see `vercel.json`)
+   refunds campaigns that missed their deadline and sweeps the surplus of those that met it.
+4. Run one test-mode pledge end to end, then a refund, before switching to live keys.
+
+Razorpay does not return its fee when a payment is refunded. The platform absorbs that fee on
+every refunded pledge and records it on the ledger as `FEE / gatewayFeeAbsorbed`.
 
 ---
 
@@ -116,7 +136,9 @@ environment variables (marking the non-`NEXT_PUBLIC_` ones as secret).
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY`| yes      | yes    | Public (anon) Supabase key            |
 | `SUPABASE_SERVICE_ROLE_KEY`    | no       | yes    | Server-only Storage admin key         |
 | `SUPABASE_STORAGE_BUCKET`      | no       | yes    | Bucket name (`case-docs`)             |
-| `RAZORPAY_KEY_ID/SECRET`       | no       | yes*   | Optional, server-only payment keys    |
+| `RAZORPAY_KEY_ID/SECRET`       | no       | yes*   | Payment keys; without them pledging is closed |
+| `RAZORPAY_WEBHOOK_SECRET`      | no       | yes*   | Verifies Razorpay webhook deliveries  |
+| `CRON_SECRET`                  | no       | yes    | Authorises the daily settlement job   |
 | `DEEPSEEK_API_KEY`             | no       | no     | dsh agent loops only, not production  |
 
 > Add a `NEXTAUTH_URL` / `AUTH_URL` equal to your Vercel production URL so Auth.js

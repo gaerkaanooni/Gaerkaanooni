@@ -12,10 +12,18 @@ export default function FundingProgress({
     <section className="funding" aria-label="Funding progress">
       <p className="funding-figures">
         <strong>{formatRupees(raisedPaise)}</strong>
-        <span>raised of {formatRupees(goalPaise)} goal</span>
+        <span>raised of {formatRupees(goalPaise)}</span>
         <span className="funding-percent">{percent}%</span>
       </p>
-      <div className="funding-track">
+      <div
+        className="funding-track"
+        role="progressbar"
+        aria-label="Share of the goal raised"
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={percent}
+        aria-valuetext={`${percent}% of the goal raised`}
+      >
         <div className="funding-bar" data-testid="funding-bar" style={{ width: `${percent}%` }} />
       </div>
     </section>

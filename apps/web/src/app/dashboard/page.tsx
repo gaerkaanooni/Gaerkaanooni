@@ -45,6 +45,9 @@ export default async function DashboardPage() {
   return (
     <main>
       <h1>Operations dashboard</h1>
+      <p className="muted">
+        Signed in as {session.name ?? session.email}. <a href="/dashboard/account">Your account and password</a>
+      </p>
       <DashboardKpis finance={finances} stages={stages} />
       <section aria-label="Finances">
         <h2>Finances</h2>
@@ -78,7 +81,7 @@ export default async function DashboardPage() {
       <section aria-label="Offers of help">
         <h2>Offers of help</h2>
         <p className="section-lede">
-          Volunteers offering to take on a matter. Confirming checks their capacity first — a stale
+          Volunteers offering to take on a matter. Confirming checks their capacity first. A stale
           offer can never over-commit anyone.
         </p>
         <VolunteerRequestsQueue />

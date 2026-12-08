@@ -72,7 +72,7 @@ test.describe('case documents RBAC', () => {
 
     await page.goto(`/dashboard/cases/${id}`)
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Docs page')
-    await expect(page.getByText(/staff · case documents/i)).toBeVisible()
+    await expect(page.getByText(/staff · case file/i)).toBeVisible()
     await expect(page.getByText(/no documents filed for this case yet/i)).toBeVisible()
   })
 

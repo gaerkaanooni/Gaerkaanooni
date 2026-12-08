@@ -84,6 +84,8 @@ enum BackerKind {
 enum ContributionStatus {
   PENDING
   CAPTURED
+  // Claimed for refund; the gateway call is in flight or failed and is retryable.
+  REFUND_PENDING
   REFUNDED
 }
 
@@ -159,6 +161,8 @@ model Volunteer {
 
 model Case {
   id            String     @id @default(cuid())
+  // Human-facing matter number: unique, stable, sequential. Shown as "№ 0042".
+  matterNo      Int        @unique @default(autoincrement())
   entryType     EntryType
   title         String
   summary       String
@@ -170,6 +174,14 @@ model Case {
   deadlineAt    DateTime?
   publishedAt   DateTime?
   activeSinceAt DateTime?
+  // Set once a funded campaign's deadline has passed and its surplus was swept.
+  finalizedAt   DateTime?
+  // Court trail, filled as the matter advances past FUNDED.
+  courtName      String?
+  filingRef      String?
+  filedAt        DateTime?
+  resolvedAt     DateTime?
+  outcomeSummary String?
   createdAt     DateTime   @default(now())
   updatedAt     DateTime   @updatedAt
 
@@ -200,6 +212,9 @@ model Submission {
   contact       String?
   onBehalfOf    String?
   isAnonymous   Boolean  @default(false)
+  // Public handle so the person who brought the matter can follow its review
+  // with no account. Tracks the matter, never the person.
+  trackingCode  String?  @unique
   createdAt     DateTime @default(now())
 }
 
@@ -238,11 +253,17 @@ model Contribution {
   platformFeePaise Int                @default(0)
   netToCasePaise   Int
   status           ContributionStatus @default(PENDING)
-  razorpayOrderId  String?
-  createdAt        DateTime           @default(now())
+  razorpayOrderId   String?            @unique
+  // The gateway payment that settled this pledge. Refunds are issued against it.
+  razorpayPaymentId String?            @unique
+  razorpayRefundId  String?
+  capturedAt        DateTime?
+  refundedAt        DateTime?
+  createdAt         DateTime           @default(now())
 
   @@index([caseId])
   @@index([status])
+  @@index([backerId])
 }
 
 model CaseUpdate {
@@ -340,6 +361,9 @@ model Disbursement {
   caseId           String
   category         DisbursementCategory
   amountPaise      Int
+  payee            String?
+  note             String?
+  recordedBy       String?
   approvedBy       String?
   approvedAt       DateTime?
   signoffRequired  Boolean              @default(false)
@@ -398,6 +422,10 @@ model Referral {
   referrerContact  String?
   // True means the person consented to be contacted about their own matter.
   contactConsented Boolean  @default(false)
+  // Public tracking handle for the person who referred — lets them follow
+  // progress with no account. A number, never a name: the referred person's
+  // identity is never exposed by sharing it.
+  trackingCode     String?  @unique
   status           ReferralStatus @default(NEW)
   createdAt        DateTime @default(now())
   updatedAt        DateTime @updatedAt
@@ -411,4 +439,12 @@ enum ReferralStatus {
   CONTACTED
   ASSISTED
   CLOSED
+}
+
+// Gateway webhook deliveries already handled, keyed by the gateway's event id
+// (x-razorpay-event-id). Duplicate deliveries are acknowledged and skipped.
+model WebhookEvent {
+  id         String   @id
+  type       String
+  receivedAt DateTime @default(now())
 }

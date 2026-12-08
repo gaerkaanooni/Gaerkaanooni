@@ -9,6 +9,7 @@ import { getResponseFundBalance } from './finance'
 
 export interface CaseListRow {
   id: string
+  matterNo: number
   entryType: 'FUNDED' | 'DISPATCHED'
   title: string
   category: string
@@ -68,6 +69,7 @@ export async function getCaseList(db: PrismaClient): Promise<CaseListRow[]> {
     const lastUpdateAt = c.updates[0]?.createdAt ?? null
     return {
       id: c.id,
+      matterNo: c.matterNo,
       entryType: c.entryType,
       title: c.title,
       category: c.category,

@@ -23,6 +23,10 @@ describe('FundingProgress', () => {
     expect(screen.getByText(/₹5,000/)).toBeInTheDocument()
     expect(screen.getByText('50%')).toBeInTheDocument()
     expect(screen.getByTestId('funding-bar')).toHaveStyle({ width: '50%' })
+    const bar = screen.getByRole('progressbar', { name: /share of the goal raised/i })
+    expect(bar).toHaveAttribute('aria-valuenow', '50')
+    expect(bar).toHaveAttribute('aria-valuemin', '0')
+    expect(bar).toHaveAttribute('aria-valuemax', '100')
   })
   it('caps the bar at 100% on overfunding', () => {
     render(<FundingProgress raisedPaise={600_000} goalPaise={500_000} />)
@@ -43,14 +47,18 @@ describe('Countdown', () => {
   })
   it('shows ended once past the deadline', () => {
     render(<Countdown deadlineAt={new Date('2025-12-31T00:00:00Z')} now={now} />)
-    expect(screen.getByText('Ended')).toBeInTheDocument()
+    expect(screen.getByText('Funding closed')).toBeInTheDocument()
+  })
+  it('says the matter is being settled when closing', () => {
+    render(<Countdown deadlineAt={new Date('2025-12-31T00:00:00Z')} now={now} closing />)
+    expect(screen.getByText('Deadline passed, being settled')).toBeInTheDocument()
   })
 })
 
 describe('UpdateFeed', () => {
   it('shows an empty state when there are no updates', () => {
     render(<UpdateFeed updates={[]} />)
-    expect(screen.getByText('No updates yet.')).toBeInTheDocument()
+    expect(screen.getByText(/No updates yet\. Each court step and each payment is reported here\./)).toBeInTheDocument()
   })
   it('lists each update with title and body', () => {
     render(
@@ -62,5 +70,18 @@ describe('UpdateFeed', () => {
     )
     expect(screen.getByText('Filed')).toBeInTheDocument()
     expect(screen.getByText('Filed in court.')).toBeInTheDocument()
+  })
+  it('shows day-month-year dates, newest first', () => {
+    render(
+      <UpdateFeed
+        updates={[
+          { id: '1', title: 'Older', body: 'a', createdAt: new Date('2026-12-02T06:00:00Z') },
+          { id: '2', title: 'Newer', body: 'b', createdAt: new Date('2026-12-08T06:00:00Z') },
+        ]}
+      />,
+    )
+    expect(screen.getByText('8 December 2026')).toHaveAttribute('datetime', '2026-12-08T06:00:00.000Z')
+    const titles = screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent)
+    expect(titles).toEqual(['Newer', 'Older'])
   })
 })
